@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3d8">
+<title>猫鼠派对 · TOM & JERRY PARTY</title>
+<style>
+:root{--ink:#30271f;--cream:#fff8e9;--paper:#fffdf7;--orange:#ff9d43;--red:#f36d54;--blue:#6fb8d8;--yellow:#ffd45d;--green:#8ccf9b;--line:#ead9bd;--shadow:0 12px 30px #5b3a1914}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 8%,#ffe9ba 0 9%,transparent 27%),radial-gradient(circle at 90% 18%,#d9f1ee 0 10%,transparent 28%),var(--cream);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+button{font:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid #4c9cc5;outline-offset:3px}
+.wrap{max-width:1120px;margin:auto;padding:18px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:1000;letter-spacing:.3px}.logo{width:48px;height:48px;border-radius:16px;background:var(--yellow);display:grid;place-items:center;font-size:27px;box-shadow:0 5px 0 #e9ae36}.tag{font-size:12px;color:#8b7861;font-weight:800}.pill{border:1px solid var(--line);background:#fff9ed;border-radius:99px;padding:9px 13px;font-size:12px;font-weight:800}
+.hero{margin:22px 0 18px;padding:26px 28px;border:2px solid #f0d6a7;border-radius:28px;background:linear-gradient(115deg,#ffe4a5,#fff0ce 54%,#dff2e9);box-shadow:var(--shadow);display:grid;grid-template-columns:1.3fr .7fr;align-items:center;overflow:hidden;position:relative}
+.eyebrow{font-size:12px;font-weight:1000;color:#a66a27;letter-spacing:1.5px}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.04;margin:9px 0 12px;letter-spacing:-1.5px}.hero p{max-width:530px;color:#75634e;line-height:1.65;margin:0 0 18px}.hero-art{font-size:clamp(72px,12vw,132px);text-align:center;filter:drop-shadow(0 9px 0 #d8ad6b55);transform:rotate(-5deg)}
+.primary,.secondary,.soft{padding:12px 18px;border-radius:14px;font-weight:900;transition:.15s transform}.primary{background:var(--red);color:white;box-shadow:0 5px 0 #c95343}.secondary{background:var(--ink);color:white;box-shadow:0 5px 0 #17120e}.soft{background:#fff7e6;color:#6c5437;border:1px solid var(--line)}.primary:active,.secondary:active,.soft:active{transform:translateY(3px);box-shadow:none}
+.section{margin:25px 0}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:13px;gap:10px}.section h2{font-size:21px;margin:0}.sub{font-size:12px;color:#927f68;margin-top:4px}
+.characters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.char{background:var(--paper);border:2px solid transparent;border-radius:20px;padding:14px;text-align:center;box-shadow:var(--shadow);cursor:pointer}.char.selected{border-color:var(--orange);background:#fff4d9}.avatar{font-size:47px;height:66px;display:grid;place-items:center}.char b{display:block}.char small{color:#8c7a63}
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.game{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow);min-height:160px;display:flex;flex-direction:column;align-items:flex-start}.game .emoji{font-size:34px}.game h3{font-size:16px;margin:9px 0 4px}.game p{font-size:12px;line-height:1.45;color:#887660;margin:0 0 12px}.game button{margin-top:auto;background:#fff0d0;color:#79562a;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:900}
+.online{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{border:1px solid var(--line);border-radius:22px;background:#fffdf7;padding:18px;box-shadow:var(--shadow)}.panel h3{margin:0 0 7px}.panel p{font-size:13px;color:#897761;line-height:1.5}.panel .actions{display:flex;gap:8px;flex-wrap:wrap}.notice{background:#fff1d8;border-radius:12px;padding:10px 12px;color:#80633d;font-size:12px;line-height:1.5;margin-top:12px}
+footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-height:1.7}
+.modal{position:fixed;inset:0;background:#21180f99;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:24px;padding:20px;box-shadow:0 20px 60px #0003}.dialog-head{display:flex;justify-content:space-between;align-items:center}.close{width:36px;height:36px;border-radius:50%;background:#f6ead5;font-size:20px}.play-area{margin:15px 0;background:#fff3d9;border:1px dashed #e7c990;border-radius:18px;min-height:190px;padding:16px;text-align:center}.big{font-size:54px}.score{font-weight:1000;font-size:18px;margin:8px}.play-btn{background:var(--orange);color:#402b15;border-radius:14px;padding:13px 18px;font-weight:1000;margin:5px}.tap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:12px auto}.tap-grid button{padding:18px 5px;background:#ffe1a6;border-radius:12px;font-size:24px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffaf0;font:inherit;margin:6px 0 12px}
+@media(max-width:700px){.wrap{padding:14px 14px 42px}.hero{grid-template-columns:1fr;padding:21px}.hero-art{position:absolute;right:8px;top:12px;opacity:.24;font-size:100px}.hero-copy{position:relative;z-index:1}.characters{grid-template-columns:repeat(2,1fr)}.games{grid-template-columns:repeat(2,1fr)}.online{grid-template-columns:1fr}.top .pill{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">🐾</div><div>猫鼠派对<div class="tag">TOM & JERRY PARTY · MINI GAME CLUB</div></div></div><div class="pill">🎮 今日快乐值 +100</div></header>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO THE PLAYGROUND</div><h1>准备好，<br>来一场欢乐大乱斗！</h1><p>选一个喜欢的角色，挑战趣味小游戏。叫上朋友一起玩，看看谁才是派对之王！</p><button class="primary" onclick="document.querySelector('#games').scrollIntoView({behavior:'smooth'})">开始玩耍 →</button></div><div class="hero-art">🐱 🧀 🐭</div></section>
+<section class="section"><div class="section-head"><div><h2>🎭 选择你的搭档</h2><div class="sub">选好角色，再去游戏里大显身手</div></div><span class="pill" id="chosen">当前：汤姆</span></div>
+<div class="characters" id="characters">
+<div class="char selected" data-name="汤姆" onclick="choose(this)"><div class="avatar">🐱</div><b>汤姆</b><small>灵活追击手</small></div>
+<div class="char" data-name="杰瑞" onclick="choose(this)"><div class="avatar">🐭</div><b>杰瑞</b><small>机灵躲闪王</small></div>
+<div class="char" data-name="斯派克" onclick="choose(this)"><div class="avatar">🐶</div><b>斯派克</b><small>力量担当</small></div>
+<div class="char" data-name="小鸭子" onclick="choose(this)"><div class="avatar">🐤</div><b>小鸭子</b><small>派对气氛组</small></div>
+</div></section>
+<section class="section" id="games"><div class="section-head"><div><h2>🕹️ 小游戏大厅</h2><div class="sub">现在就能玩的轻量小游戏</div></div><span class="pill">4 款试玩</span></div>
+<div class="games">
+<article class="game"><div class="emoji">🧀</div><h3>奶酪快手</h3><p>奶酪出现时快速点击，30 秒内收集最多奶酪！</p><button onclick="openGame('cheese')">开始挑战 →</button></article>
+<article class="game"><div class="emoji">🧱</div><h3>躲避大扫除</h3><p>左右移动躲开飞来的杂物，坚持更久！</p><button onclick="openGame('dodge')">开始挑战 →</button></article>
+<article class="game"><div class="emoji">🧠</div><h3>记忆配对</h3><p>翻开卡片，找出相同图案，考验你的记忆力。</p><button onclick="openGame('memory')">开始挑战 →</button></article>
+<article class="game"><div class="emoji">🏁</div><h3>疯狂点点赛</h3><p>10 秒连续点击，看看谁能跑得更快！</p><button onclick="openGame('race')">开始挑战 →</button></article>
+</div></section>
+<section class="section"><div class="section-head"><div><h2>👫 和朋友一起玩</h2><div class="sub">多人派对入口</div></div><span class="pill">联机功能准备中</span></div>
+<div class="online"><div class="panel"><h3>🏠 创建游戏房间</h3><p>创建一个派对房间，生成邀请码，邀请朋友加入。</p><div class="actions"><button class="secondary" onclick="room('create')">创建房间</button></div></div><div class="panel"><h3>🔑 加入朋友房间</h3><p>输入朋友分享给你的房间邀请码。</p><input class="field" id="roomcode" placeholder="输入 6 位邀请码" maxlength="6"><div class="actions"><button class="soft" onclick="room('join')">加入房间</button></div></div></div>
+<div class="notice">当前版本是可玩的前端试玩版。房间邀请码暂时只在本页面演示，尚未连接实时服务器；下一阶段接入联机服务后，才能让不同设备真正进入同一房间并同步游戏。</div></section>
+<footer>猫鼠派对 · 一个属于朋友们的小游戏乐园<br>非官方粉丝概念原型。角色名称及相关形象归其各自权利人所有；正式公开运营前需取得必要授权。</footer>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="tag">MINI GAME</div><h2 id="gameTitle" style="margin:3px 0">小游戏</h2></div><button class="close" onclick="closeGame()">×</button></div><div class="play-area" id="playArea"></div><div style="text-align:center"><button class="soft" onclick="closeGame()">返回大厅</button></div></div></div>
+<script>
+let selected='汤姆',timer=null,score=0,seconds=0,gameType='';
+function choose(el){document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=el.dataset.name;document.querySelector('#chosen').textContent='当前：'+selected}
+function openGame(type){clearInterval(timer);gameType=type;score=0;const modal=document.querySelector('#modal'),area=document.querySelector('#playArea');modal.classList.add('show');
+const titles={cheese:'奶酪快手',dodge:'躲避大扫除',memory:'记忆配对',race:'疯狂点点赛'};document.querySelector('#gameTitle').textContent=titles[type];
+if(type==='cheese'){seconds=30;area.innerHTML='<div class="big" id="cheese">🧀</div><div class="score" id="score">奶酪：0</div><p id="hint">点击奶酪开始收集！</p><button class="play-btn" id="catch">抓住奶酪！</button><p id="clock">剩余 30 秒</p>';document.querySelector('#catch').onclick=()=>{if(seconds===30&&score===0)startClock(()=>{seconds--;document.querySelector('#clock').textContent='剩余 '+seconds+' 秒';if(seconds<=0){clearInterval(timer);document.querySelector('#hint').textContent='时间到！你收集了 '+score+' 块奶酪！'}});score++;document.querySelector('#score').textContent='奶酪：'+score;document.querySelector('#cheese').textContent=['🧀','🍕','🥛','🧀'][Math.floor(Math.random()*4)]}}
+if(type==='race'){seconds=10;area.innerHTML='<div class="big">🏁</div><div class="score" id="score">步数：0</div><p id="hint">准备好了吗？连续点击冲向终点！</p><button class="play-btn" id="run">用力点我！</button><p id="clock">剩余 10 秒</p>';document.querySelector('#run').onclick=()=>{if(seconds===10&&score===0)startClock(()=>{seconds--;document.querySelector('#clock').textContent='剩余 '+seconds+' 秒';if(seconds<=0){clearInterval(timer);document.querySelector('#hint').textContent='冲刺结束！你的成绩：'+score+' 步！'}});score++;document.querySelector('#score').textContent='步数：'+score}}
+if(type==='memory'){let icons=['🐱','🐭','🧀','🐶','🐤','🍰'];let deck=[...icons,...icons].sort(()=>Math.random()-.5),open=[],matched=0;area.innerHTML='<div class="score">找到所有相同图案！</div><div class="tap-grid" id="grid"></div><p id="hint">已配对：0 / 6</p>';deck.forEach((v,i)=>{let b=document.createElement('button');b.textContent='❔';b.dataset.v=v;b.onclick=()=>{if(b.dataset.done||open.includes(b)||open.length===2)return;b.textContent=v;open.push(b);if(open.length===2){if(open[0].dataset.v===open[1].dataset.v){open.forEach(x=>x.dataset.done='1');matched++;document.querySelector('#hint').textContent='已配对：'+matched+' / 6';open=[];if(matched===6)document.querySelector('#hint').textContent='太棒了！全部配对成功！'}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},650)}};document.querySelector('#grid').appendChild(b)})}
+if(type==='dodge'){area.innerHTML='<div class="big" id="player">🐱</div><div class="score" id="score">躲避次数：0</div><p id="hint">点击左右按钮躲避障碍！</p><div style="font-size:30px;margin:12px" id="obstacle">🪣</div><div class="actions" style="justify-content:center"><button class="play-btn" id="left">⬅️ 左</button><button class="play-btn" id="right">右 ➡️</button></div><p>每次成功躲避得 1 分，试试你的反应！</p>';let lane=1;const move=d=>{lane=Math.max(0,Math.min(2,lane+d));document.querySelector('#player').textContent=['🐱','🐭','🐱'][lane];score++;document.querySelector('#score').textContent='躲避次数：'+score;document.querySelector('#obstacle').textContent=['🪣','🧹','📦'][Math.floor(Math.random()*3)]};document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1)}
+}
+function startClock(fn){clearInterval(timer);timer=setInterval(fn,1000)}
+function closeGame(){clearInterval(timer);document.querySelector('#modal').classList.remove('show')}
+function room(action){if(action==='create'){let code=Math.random().toString(36).slice(2,8).toUpperCase();document.querySelector('#roomcode').value=code;alert('演示房间邀请码：'+code+'\n目前尚未连接多人服务器，暂不能让朋友跨设备加入。')}else{let code=document.querySelector('#roomcode').value.trim();alert(code.length===6?'邀请码格式正确，但实时联机服务尚未接入。':'请输入 6 位邀请码。')}}
+</script>
+</body></html>
