@@ -214,8 +214,10 @@ function renderChaseGame(){const a=document.querySelector('#playArea');a.innerHT
 function chaseFrame(t){if(!document.querySelector('#chaseCanvas')){stopChase();return;}const me=chaseWorld.players.find(p=>p.id===chaseId)||chaseWorld.players[0];if(chaseMode==='online'&&!chaseHost){if(t-chaseLastSend>70){chaseLastSend=t;chaseChannel.send({type:'broadcast',event:'input',payload:{id:chaseId,input:{...chaseKeys}}});}}else if(!chaseWorld.over)simulateChase(me);drawChase();if(chaseMode==='online'&&chaseHost&&t-chaseLastSend>80){chaseLastSend=t;chaseChannel.send({type:'broadcast',event:'state',payload:chaseWorld});}chaseLoop=requestAnimationFrame(chaseFrame);}
 function simulateChase(me){
 const w=chaseWorld;w.tick++;w.time=Math.max(0,900-Math.floor(w.tick/60));if(!w.time)endChase('猫方胜利！时间结束');
-for(const p of w.players){if(!p.alive)continue;let k=p.id===me.id?chaseKeys:(p.input||{});
-if(chaseMode==='ai'&&p.ai){const target=p.role==='cat'?w.players.find(q=>q.role==='mouse'&&q.alive&&!q.hidden):w.tools.find(q=>!q.taken)||{x:870};k={left:target.x<p.x,right:target.x>p.x,jump:Math.random()<.012,tool:p.role==='mouse'&&p.tool>0&&Math.abs(p.x-455)<65,skill:Math.random()<.006};}
+for(const p of w.players){if(!p.alive)continue;const isHuman=p.id===chaseId;let k=isHuman?chaseKeys:(p.input||{});
+// 单机模式中，玩家角色只响应屏幕输入，绝不进入 AI 自动寻路
+if(chaseMode==='ai'&&isHuman){k={left:!!chaseKeys.left,right:!!chaseKeys.right,jump:!!chaseKeys.jump,tool:!!chaseKeys.tool,skill:!!chaseKeys.skill};p.ai=false;}
+if(chaseMode==='ai'&&!isHuman&&p.ai){const target=p.role==='cat'?w.players.find(q=>q.role==='mouse'&&q.alive&&!q.hidden):w.tools.find(q=>!q.taken)||{x:p.x};k={left:!!target&&target.x<p.x-18,right:!!target&&target.x>p.x+18,jump:false,tool:p.role==='mouse'&&p.tool>0&&Math.abs(p.x-455)<65,skill:false};}
 p.skillCd=Math.max(0,(p.skillCd||0)-1);p.floorCd=Math.max(0,(p.floorCd||0)-1);p.hidden=false;
 if(k.skill&&p.skillCd===0){if(p.role==='cat'){p.boost=48;p.skillCd=240;}else{p.boost=34;p.skillCd=210;const h=w.hides.find(h=>Math.abs(p.x-(h.x+h.w/2))<h.w/2+5);if(h){p.hidden=true;p.hideUntil=w.tick+90;}}}
 if(p.hideUntil>w.tick&&p.role==='mouse')p.hidden=true;
