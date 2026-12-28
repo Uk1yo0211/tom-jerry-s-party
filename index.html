@@ -54,7 +54,8 @@ const SUPABASE_URL='https://rmrbtphbzydkhygipqan.supabase.co';
 const SUPABASE_KEY='sb_publishable_I103BX4O1i7T94yxvF_jSg_O7uB9HzR';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const playerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
-let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';\nlet mpScores={},mpActive=false,mpSeconds=30,mpTimer=null;
+let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';
+let mpScores={},mpActive=false,mpSeconds=30,mpTimer=null;
 
 function choose(el){document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=el.dataset.name;document.querySelector('#chosen').textContent='当前：'+selected}
 function openGame(type){clearInterval(timer);gameType=type;score=0;const modal=document.querySelector('#modal'),area=document.querySelector('#playArea');modal.classList.add('show');
