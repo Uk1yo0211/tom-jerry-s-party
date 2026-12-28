@@ -269,9 +269,9 @@ if(!w.testRoom){if(escaped>=2)endChase('老鼠胜利！至少两只老鼠逃回�
 function endChase(msg){if(chaseWorld.over)return;chaseWorld.over=true;chaseWorld.result=msg;const e=document.querySelector('#chaseInfo');if(e)e.textContent=msg;const a=document.querySelector('#playArea');if(a){const panel=document.createElement('div');panel.className='chase-result';panel.innerHTML='<div class="chase-result-card"><div style="font-size:58px">'+(msg.includes('老鼠胜利')?'🐭🏆':'🐱🏆')+'</div><h2>'+msg+'</h2><p>本局结束 · '+chaseWorld.players.filter(p=>p.escaped).length+' 只老鼠成功逃脱</p><button class="primary" onclick="chaseMode===\'ai\'?startChaseAI():showChaseLobby()">再玩一次</button><button class="soft" onclick="showChaseLobby()">返回模式选择</button></div>';a.appendChild(panel);}}
 function drawChase(){
 const c=document.querySelector('#chaseCanvas');if(!c||!chaseWorld)return;
-const x=c.getContext('2d'),w=chaseWorld,t=w.tick,me=w.players.find(p=>p.id===chaseId)||w.players[0],cam=Math.max(0,Math.min(w.width-960,(me?me.x:0)-480));
-x.clearRect(0,0,960,540);x.save();x.translate(-cam,0);
-const sky=x.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#91c9df');sky.addColorStop(.52,'#f2d9b2');sky.addColorStop(1,'#d7b184');x.fillStyle=sky;x.fillRect(cam,0,960,540);
+const x=c.getContext('2d'),w=chaseWorld,t=w.tick,me=w.players.find(p=>p.id===chaseId)||w.players[0],cam=Math.max(0,Math.min(w.width-960,(me?me.x:0)-480)),camY=Math.min(0,(me?me.y:470)-350);
+x.clearRect(0,0,960,540);x.save();x.translate(-cam,-camY);
+const sky=x.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#91c9df');sky.addColorStop(.52,'#f2d9b2');sky.addColorStop(1,'#d7b184');x.fillStyle=sky;x.fillRect(cam,camY,960,540);
 x.fillStyle='#e8d3b5';x.fillRect(0,0,3500,470);x.fillStyle='#7d5944';x.fillRect(0,0,3500,18);
 for(let wx=80;wx<3400;wx+=420){x.fillStyle='#68483b';x.fillRect(wx,35,180,115);x.fillStyle='#a6dce6';x.fillRect(wx+8,43,164,99);x.fillStyle='#e9f4e8';x.fillRect(wx+87,43,5,99);x.fillRect(wx+8,90,164,5);}
 for(let px of [960,1920,2880]){x.fillStyle='#a87a54';x.fillRect(px,0,24,470);x.fillStyle='#d5ad7e';x.fillRect(px+24,0,8,470);}
