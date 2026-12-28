@@ -36,7 +36,7 @@ footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-heigh
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo">🐾</div><div>猫鼠派对<div class="tag">TOM & JERRY PARTY · MINI GAME CLUB</div></div></div><div class="pill">🎮 今日快乐值 +100</div></header>
-<section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO THE PLAYGROUND</div><h1>准备好，<br>来一场欢乐大乱斗！</h1><p>选一个喜欢的角色，挑战趣味小游戏。叫上朋友一起玩，看看谁才是派对之王！</p><button class="primary" onclick="document.querySelector('#games').scrollIntoView({behavior:'smooth'})">开始玩耍 →</button></div><div class="hero-art">🐱 🧀 🐭</div></section>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO THE PLAYGROUND</div><h1>准备好，<br>来一场欢乐大乱斗！</h1><p>选一个喜欢的角色，独自闯关、收集奶酪、挑战自己的最高纪录！</p><button class="primary" onclick="document.querySelector('#games').scrollIntoView({behavior:'smooth'})">开始玩耍 →</button></div><div class="hero-art">🐱 🧀 🐭</div></section>
 <section class="section"><div class="section-head"><div><h2>🎭 选择你的搭档</h2><div class="sub">选好角色，再去游戏里大显身手</div></div><span class="pill" id="chosen">当前：汤姆</span></div>
 <div class="characters" id="characters">
 <div class="char selected" data-name="汤姆" onclick="choose(this)"><div class="avatar">🐱</div><b>汤姆</b><small>灵活追击手</small></div>
@@ -44,30 +44,20 @@ footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-heigh
 <div class="char" data-name="斯派克" onclick="choose(this)"><div class="avatar">🐶</div><b>斯派克</b><small>力量担当</small></div>
 <div class="char" data-name="小鸭子" onclick="choose(this)"><div class="avatar">🐤</div><b>小鸭子</b><small>派对气氛组</small></div>
 </div></section>
-<section class="section" id="games"><div class="section-head"><div><h2>🕹️ 小游戏大厅</h2><div class="sub">现在就能玩的轻量小游戏</div></div><span class="pill">5 款游戏</span></div>
+<section class="section" id="games"><div class="section-head"><div><h2>🕹️ 小游戏大厅</h2><div class="sub">现在就能玩的轻量小游戏</div></div><span class="pill">单机模式 · 5 款游戏</span></div>
 <div class="games">
 <article class="game"><div class="emoji">🧀</div><h3>奶酪快手</h3><p>奶酪出现时快速点击，30 秒内收集最多奶酪！</p><button onclick="openGame('cheese')">开始挑战 →</button></article>
-<article class="game"><div class="emoji">🏃</div><h3>奶酪大冒险</h3><p>横版闯关：移动、跳跃、躲陷阱，和朋友比谁先收集奶酪！</p><button onclick="openGame('adventure')">进入冒险 →</button></article><article class="game"><div class="emoji">🧱</div><h3>躲避大扫除</h3><p>左右移动躲开飞来的杂物，坚持更久！</p><button onclick="openGame('dodge')">开始挑战 →</button></article>
+<article class="game"><div class="emoji">🏃</div><h3>奶酪大冒险</h3><p>横版闯关：移动、跳跃、躲陷阱，收集奶酪、避开陷阱，挑战终点！</p><button onclick="openGame('adventure')">进入冒险 →</button></article><article class="game"><div class="emoji">🧱</div><h3>躲避大扫除</h3><p>左右移动躲开飞来的杂物，坚持更久！</p><button onclick="openGame('dodge')">开始挑战 →</button></article>
 <article class="game"><div class="emoji">🧠</div><h3>记忆配对</h3><p>翻开卡片，找出相同图案，考验你的记忆力。</p><button onclick="openGame('memory')">开始挑战 →</button></article>
 <article class="game"><div class="emoji">🏁</div><h3>疯狂点点赛</h3><p>10 秒连续点击，看看谁能跑得更快！</p><button onclick="openGame('race')">开始挑战 →</button></article>
 </div></section>
-<section class="section"><div class="section-head"><div><h2>👫 和朋友一起玩</h2><div class="sub">多人派对入口</div></div><span class="pill">联机功能准备中</span></div>
-<div class="online"><div class="panel"><h3>🏠 创建游戏房间</h3><p>创建一个派对房间，生成邀请码，邀请朋友加入。</p><div class="actions"><button class="secondary" onclick="room('create')">创建房间</button></div></div><div class="panel"><h3>🔑 加入朋友房间</h3><p>输入朋友分享给你的房间邀请码。</p><input class="field" id="roomcode" placeholder="输入 6 位邀请码" maxlength="6"><div class="actions"><button class="soft" onclick="room('join')">加入房间</button></div></div></div>
-<div class="panel" id="roomStatus" style="display:none;margin-top:14px"><h3>🎉 派对房间 <span id="activeCode"></span></h3><p id="roomHint">正在连接房间…</p><div id="playerList" style="display:flex;gap:8px;flex-wrap:wrap"></div><div class="actions" style="margin-top:12px"><button class="soft" onclick="shareRoom()">分享邀请链接</button><button class="soft" onclick="leaveRoom()">离开房间</button></div></div>
-<div class="panel" id="multiGame" style="margin-top:14px"><h3>🏆 派对乱斗竞技场</h3><p>多人实时小游戏：抢奶酪得分、躲开扫帚陷阱、连续命中触发连击。房间内至少两位玩家即可开赛。</p><div class="actions"><button class="primary" id="mpStart" onclick="startMultiplayerCheese()">开始派对乱斗</button><button class="soft" id="mpCatch" onclick="catchMultiplayerCheese()" disabled>🧀 抢当前道具</button></div><div class="play-area" style="min-height:150px;margin-bottom:8px"><div class="big" id="mpTarget">🎁</div><div class="score" id="mpClock">等待玩家就绪</div><p id="mpTip">奶酪 +1 ｜ 蛋糕 +3 ｜ 扫帚 -2 ｜ 金奶酪 +5</p></div><div id="mpScores" class="notice">你的得分：0 ｜ 对手：0</div><div id="mpCombo" class="sub">连击：0</div></div>
-<div class="notice">已接入 Supabase 实时房间与派对乱斗：好友可跨设备加入，并实时同步道具刷新、个人得分与比赛结果。建议两位玩家同时保持房间页面打开。</div></section>
-<footer>猫鼠派对 · 一个属于朋友们的小游戏乐园<br>非官方粉丝概念原型。角色名称及相关形象归其各自权利人所有；正式公开运营前需取得必要授权。</footer>
+<footer>猫鼠派对 · 你的单机小游戏乐园<br>非官方粉丝概念原型。角色名称及相关形象归其各自权利人所有；正式公开运营前需取得必要授权。</footer>
 </div>
 <div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="tag">MINI GAME</div><h2 id="gameTitle" style="margin:3px 0">小游戏</h2></div><button class="close" onclick="closeGame()">×</button></div><div class="play-area" id="playArea"></div><div style="text-align:center"><button class="soft" onclick="closeGame()">返回大厅</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL='https://rmrbtphbzydkhygipqan.supabase.co';
-const SUPABASE_KEY='sb_publishable_I103BX4O1i7T94yxvF_jSg_O7uB9HzR';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const playerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
-let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';
-let mpScores={},mpActive=false,mpSeconds=30,mpTimer=null,mpSpawnTimer=null,mpTarget='🧀',mpCombo=0,mpHost=false;
-let advLoop=null,advMe={x:55,y:210,vy:0,score:0},advOther=null,advKeys={};
+let selected='汤姆',timer=null,score=0,seconds=0,gameType='';
+let advLoop=null,advMe={x:58,y:278,vy:0,score:0},advKeys={};
 
 function choose(el){document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=el.dataset.name;document.querySelector('#chosen').textContent='当前：'+selected}
 function openGame(type){clearInterval(timer);gameType=type;score=0;const modal=document.querySelector('#modal'),area=document.querySelector('#playArea');modal.classList.add('show');
@@ -76,7 +66,7 @@ if(type==='cheese'){seconds=30;area.innerHTML='<div class="big" id="cheese">🧀
 if(type==='race'){seconds=10;area.innerHTML='<div class="big">🏁</div><div class="score" id="score">步数：0</div><p id="hint">准备好了吗？连续点击冲向终点！</p><button class="play-btn" id="run">用力点我！</button><p id="clock">剩余 10 秒</p>';document.querySelector('#run').onclick=()=>{if(seconds===10&&score===0)startClock(()=>{seconds--;document.querySelector('#clock').textContent='剩余 '+seconds+' 秒';if(seconds<=0){clearInterval(timer);document.querySelector('#hint').textContent='冲刺结束！你的成绩：'+score+' 步！'}});score++;document.querySelector('#score').textContent='步数：'+score}}
 if(type==='memory'){let icons=['🐱','🐭','🧀','🐶','🐤','🍰'];let deck=[...icons,...icons].sort(()=>Math.random()-.5),open=[],matched=0;area.innerHTML='<div class="score">找到所有相同图案！</div><div class="tap-grid" id="grid"></div><p id="hint">已配对：0 / 6</p>';deck.forEach((v,i)=>{let b=document.createElement('button');b.textContent='❔';b.dataset.v=v;b.onclick=()=>{if(b.dataset.done||open.includes(b)||open.length===2)return;b.textContent=v;open.push(b);if(open.length===2){if(open[0].dataset.v===open[1].dataset.v){open.forEach(x=>x.dataset.done='1');matched++;document.querySelector('#hint').textContent='已配对：'+matched+' / 6';open=[];if(matched===6)document.querySelector('#hint').textContent='太棒了！全部配对成功！'}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},650)}};document.querySelector('#grid').appendChild(b)})}
 if(type==='dodge'){area.innerHTML='<div class="big" id="player">🐱</div><div class="score" id="score">躲避次数：0</div><p id="hint">点击左右按钮躲避障碍！</p><div style="font-size:30px;margin:12px" id="obstacle">🪣</div><div class="actions" style="justify-content:center"><button class="play-btn" id="left">⬅️ 左</button><button class="play-btn" id="right">右 ➡️</button></div><p>每次成功躲避得 1 分，试试你的反应！</p>';let lane=1;const move=d=>{lane=Math.max(0,Math.min(2,lane+d));document.querySelector('#player').textContent=['🐱','🐭','🐱'][lane];score++;document.querySelector('#score').textContent='躲避次数：'+score;document.querySelector('#obstacle').textContent=['🪣','🧹','📦'][Math.floor(Math.random()*3)]};document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1)}
-if(type==='adventure'){area.innerHTML='<p id="advStatus">闯关中：收集奶酪，避开扫帚！好友会出现在地图上。</p><canvas id="advCanvas" width="900" height="390" aria-label="奶酪大冒险卡通厨房关卡"></canvas><div class="actions" style="justify-content:center"><button class="play-btn" id="advLeft">⬅️</button><button class="play-btn" id="advJump">⬆️ 跳跃</button><button class="play-btn" id="advRight">➡️</button></div><p id="advScore">奶酪：0</p><p>电脑方向键移动，空格跳跃；手机使用按钮。</p>';startAdventure();return;}
+if(type==='adventure'){area.innerHTML='<p id="advStatus">单人闯关：收集全部奶酪，避开扫帚，到达终点！</p><canvas id="advCanvas" width="900" height="390" aria-label="奶酪大冒险卡通厨房关卡"></canvas><div class="actions" style="justify-content:center"><button class="play-btn" id="advLeft">⬅️</button><button class="play-btn" id="advJump">⬆️ 跳跃</button><button class="play-btn" id="advRight">➡️</button></div><p id="advScore">奶酪：0</p><p>电脑方向键移动，空格跳跃；手机使用按钮。</p>';startAdventure();return;}
 }
 function startAdventure(){
 if(advLoop)cancelAnimationFrame(advLoop);
@@ -119,12 +109,12 @@ ctx.font='bold 18px system-ui';ctx.fillStyle='#75452f';ctx.fillText('厨房大�
 cheeses.forEach((x,i)=>{if(!got.has(i)){ctx.save();ctx.translate(x,floor-62+Math.sin(t/220+i)*4);ctx.rotate(-.12);ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.moveTo(-15,-12);ctx.lineTo(14,-12);ctx.lineTo(10,13);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.arc(-5,-3,3,0,Math.PI*2);ctx.arc(6,5,3,0,Math.PI*2);ctx.fill();ctx.restore();}});
 traps.forEach((x,i)=>{ctx.save();ctx.translate(x,floor-14);ctx.rotate(Math.sin(t/260+i)*.08);rounded(-21,-7,42,9,5,'#9b633c');ctx.strokeStyle='#d9e3e6';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-13,-8);ctx.lineTo(-20,-35);ctx.moveTo(13,-8);ctx.lineTo(20,-35);ctx.stroke();ctx.restore();});
 drawCharacter(advMe.x,advMe.y,selected,walk+(t/180));
-if(advOther)drawCharacter(advOther.x,advOther.y,advOther.character||'杰瑞',t/180,.72);
+
 rounded(18,345,190,29,14,'#fff8e8');ctx.fillStyle='#755139';ctx.font='bold 15px system-ui';ctx.fillText('🧀 '+advMe.score+' / 5',32,365);
 rounded(748,18,130,30,14,'#fff8e8');ctx.fillStyle='#755139';ctx.fillText('终点 →',775,39);
-document.querySelector('#advScore').textContent='你的奶酪：'+advMe.score+(advOther?' ｜ 好友：'+(advOther.score||0):' ｜ 等待好友');
+document.querySelector('#advScore').textContent='你的奶酪：'+advMe.score+' / 5';
 if(advMe.x>865)document.querySelector('#advStatus').textContent='到达终点！收集了 '+advMe.score+' 块奶酪！';
-if(roomChannel&&t-last>100){last=t;roomChannel.send({type:'broadcast',event:'adventure-state',payload:{id:playerId,x:advMe.x,y:advMe.y,score:advMe.score,character:selected}});}
+
 advLoop=requestAnimationFrame(draw);
 }
 advLoop=requestAnimationFrame(draw);
@@ -132,55 +122,5 @@ advLoop=requestAnimationFrame(draw);
 
 function startClock(fn){clearInterval(timer);timer=setInterval(fn,1000)}
 function closeGame(){if(advLoop){cancelAnimationFrame(advLoop);advLoop=null;}clearInterval(timer);document.querySelector('#modal').classList.remove('show')}
-async function room(action){
-  const code=action==='create'?Math.random().toString(36).slice(2,8).toUpperCase():document.querySelector('#roomcode').value.trim().toUpperCase();
-  if(!/^[A-Z0-9]{6}$/.test(code)){alert('请输入 6 位房间邀请码。');return}
-  if(roomChannel){await leaveRoom()}
-  currentRoom=code;
-  const panel=document.querySelector('#roomStatus');panel.style.display='block';
-  document.querySelector('#activeCode').textContent=code;
-  document.querySelector('#roomHint').textContent='正在连接实时服务器…';
-  document.querySelector('#playerList').innerHTML='';
-  roomChannel=supabaseClient.channel('party-'+code,{config:{presence:{key:playerId},broadcast:{self:false}}});
-  roomChannel.on('presence',{event:'sync'},renderPlayers);
-  roomChannel.on('broadcast',{event:'party-message'},({payload})=>{
-    if(payload?.type==='notice')document.querySelector('#roomHint').textContent=payload.text;
-  });
-  roomChannel.subscribe(async status=>{
-    if(status==='SUBSCRIBED'){
-      await roomChannel.track({id:playerId,character:selected,joinedAt:new Date().toISOString()});
-      document.querySelector('#roomHint').textContent='连接成功！把邀请码或邀请链接发给朋友吧。';
-      if(action==='create')roomChannel.send({type:'broadcast',event:'party-message',payload:{type:'notice',text:'房主已创建房间，欢迎加入！'}});
-    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
-      document.querySelector('#roomHint').textContent='连接失败，请检查网络或稍后重试。';
-    }
-  });
-  panel.scrollIntoView({behavior:'smooth',block:'center'});
-}
-function updateMpScores(){const others=Object.entries(mpScores).filter(([id])=>id!==playerId);const other=others.reduce((n,[,v])=>n+v,0);document.querySelector('#mpScores').textContent='你的得分：'+(mpScores[playerId]||0)+' ｜ 其他玩家合计：'+other;}
-function showMpTarget(item){mpTarget=item;document.querySelector('#mpTarget').textContent=item;document.querySelector('#mpCatch').textContent='抢 '+item;}
-function beginMpRound(host=false){clearInterval(mpTimer);clearInterval(mpSpawnTimer);mpActive=true;mpHost=host;mpSeconds=30;mpCombo=0;mpScores={};Object.values(roomChannel.presenceState()).flat().forEach(p=>mpScores[p.id]=0);mpScores[playerId]=0;document.querySelector('#mpCatch').disabled=false;document.querySelector('#mpStart').disabled=true;document.querySelector('#mpClock').textContent='剩余 30 秒';document.querySelector('#mpCombo').textContent='连击：0';showMpTarget('🧀');updateMpScores();mpTimer=setInterval(()=>{mpSeconds--;document.querySelector('#mpClock').textContent='剩余 '+mpSeconds+' 秒';if(mpSeconds<=0){clearInterval(mpTimer);if(mpHost)finishMpRound();}},1000);if(host){const spawn=()=>{const items=['🧀','🧀','🍰','🧹','🧀','🌟'];const item=items[Math.floor(Math.random()*items.length)];roomChannel?.send({type:'broadcast',event:'party-game',payload:{action:'spawn',item}});showMpTarget(item);};spawn();mpSpawnTimer=setInterval(spawn,1250);}}
-function startMultiplayerCheese(){if(!roomChannel){alert('请先创建或加入房间。');return;}const players=Object.values(roomChannel.presenceState()).flat();if(players.length<2){alert('请先邀请至少一位朋友加入房间！');return;}beginMpRound(true);roomChannel.send({type:'broadcast',event:'party-game',payload:{action:'start',host:playerId}});}
-function catchMultiplayerCheese(){if(!mpActive)return;let gain=mpTarget==='🧹'?-2:mpTarget==='🍰'?3:mpTarget==='🌟'?5:1;mpScores[playerId]=Math.max(0,(mpScores[playerId]||0)+gain);mpCombo=gain>0?mpCombo+1:0;if(mpCombo>=5){mpScores[playerId]+=2;mpCombo=0;document.querySelector('#mpTip').textContent='连击奖励！额外 +2 分！';}else{document.querySelector('#mpTip').textContent=gain<0?'踩到扫帚陷阱，扣除 2 分！':'命中成功！+'+gain+' 分';}document.querySelector('#mpCombo').textContent='连击：'+mpCombo;updateMpScores();roomChannel?.send({type:'broadcast',event:'party-game',payload:{action:'score',id:playerId,score:mpScores[playerId]}});}
-function finishMpRound(){if(!mpActive)return;clearInterval(mpTimer);clearInterval(mpSpawnTimer);mpActive=false;document.querySelector('#mpCatch').disabled=true;document.querySelector('#mpStart').disabled=false;document.querySelector('#mpClock').textContent='比赛结束！';const ranking=Object.entries(mpScores).sort((a,b)=>b[1]-a[1]);const winner=ranking[0]?.[0]===playerId?'你赢了！🎉':'本局冠军：'+(Object.values(roomChannel.presenceState()).flat().find(p=>p.id===ranking[0]?.[0])?.character||'朋友');document.querySelector('#mpClock').textContent+=' '+winner;roomChannel?.send({type:'broadcast',event:'party-game',payload:{action:'finish',scores:mpScores}});}
-function handleCheeseMessage(payload){if(!payload)return;if(payload.action==='start'&&payload.host!==playerId){beginMpRound(false);}else if(payload.action==='spawn'){showMpTarget(payload.item);}else if(payload.action==='score'){mpScores[payload.id]=payload.score;updateMpScores();}else if(payload.action==='finish'&&mpActive){clearInterval(mpTimer);clearInterval(mpSpawnTimer);mpActive=false;document.querySelector('#mpCatch').disabled=true;document.querySelector('#mpStart').disabled=false;document.querySelector('#mpClock').textContent='比赛结束！';mpScores=payload.scores||mpScores;updateMpScores();}}
-function renderPlayers(){
-  if(!roomChannel)return;
-  const state=roomChannel.presenceState(),players=Object.values(state).flat();
-  document.querySelector('#playerList').innerHTML=players.map(p=>'<span class="pill">'+(p.character||'玩家')+(p.id===playerId?'（你）':'')+'</span>').join('');
-  document.querySelector('#roomHint').textContent='当前 '+players.length+' 位玩家在线';
-}
-async function shareRoom(){
-  if(!currentRoom)return;
-  const url=location.origin+location.pathname+'?room='+currentRoom;
-  try{await navigator.clipboard.writeText(url);alert('邀请链接已复制：'+url)}catch(e){prompt('复制下面的邀请链接：',url)}
-}
-async function leaveRoom(){
-  if(roomChannel){await supabaseClient.removeChannel(roomChannel);roomChannel=null}
-  currentRoom='';
-  document.querySelector('#roomStatus').style.display='none';
-}
-const inviteCode=new URLSearchParams(location.search).get('room');
-if(inviteCode){document.querySelector('#roomcode').value=inviteCode.toUpperCase()}
 </script>
 </body></html>
