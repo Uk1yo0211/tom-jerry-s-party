@@ -234,8 +234,23 @@ if(k.skill&&p.skillCd===0){if(p.role==='cat'){p.boost=48;p.skillCd=240;}else{p.b
 if(p.hideUntil>w.tick&&p.role==='mouse')p.hidden=true;
 const speed=(p.role==='cat'?2.25:2.35)*(p.boost>0?(p.role==='cat'?1.55:1.35):1)*(p.role==='cat'&&p.slow>0?.62:1)*(p.stun>0?0:1);if(p.boost>0)p.boost--;if(p.stun>0)p.stun--;if(p.slow>0)p.slow--;
 if(k.left){p.x-=speed;p.dir=-1;}if(k.right){p.x+=speed;p.dir=1;}p.x=Math.max(25,Math.min(w.width-45,p.x));
- let floorY=w.decks[p.deck||0]||450;const moveDir=k.left?-1:k.right?1:0;let stair=Number.isInteger(p.stairIndex)?w.stairs[p.stairIndex]:null;
-if(k.jump&&p.y>=floorY-2){p.vy=-10;p.y=floorY-1;}p.vy=(p.vy||0)+.48;p.y=Math.min(floorY,p.y+p.vy);if(p.y>=floorY){p.y=floorY;p.vy=0;}if(p.id===me.id&&k.jump)chaseKeys.jump=false;
+ // 楼梯实际行走：角色进入楼梯范围后沿斜坡移动，不再直接穿过楼梯掉到楼层底部
+ let floorY=w.decks[p.deck||0]||450;
+ let onStair=false;
+ for(let si=0;si<w.stairs.length;si++){
+   const st=w.stairs[si],lo=Math.min(st.x1,st.x2),hi=Math.max(st.x1,st.x2);
+   if(p.x<lo||p.x>hi||((p.deck||0)!==st.from&&(p.deck||0)!==st.to))continue;
+   const xa=st.dir>0?st.x1:st.x2,xb=st.dir>0?st.x2:st.x1;
+   const q=Math.max(0,Math.min(1,(p.x-xa)/(xb-xa)));
+   const rampY=w.decks[st.from]+(w.decks[st.to]-w.decks[st.from])*q;
+   if(p.y>=rampY-52&&p.y<=rampY+42){
+     p.y=rampY;p.vy=0;
+     p.deck=Math.abs(rampY-w.decks[st.from])<=Math.abs(rampY-w.decks[st.to])?st.from:st.to;
+     p.stairIndex=si;floorY=rampY;onStair=true;break;
+   }
+ }
+ if(!onStair){p.stairIndex=-1;if(k.jump&&p.y>=floorY-2){p.vy=-10;p.y=floorY-1;}p.vy=(p.vy||0)+.48;p.y=Math.min(floorY,p.y+p.vy);if(p.y>=floorY){p.y=floorY;p.vy=0;}}
+ if(p.id===me.id&&k.jump)chaseKeys.jump=false;
 if(k.pickup){const q=w.tools.find(q=>!q.taken&&(p.deck||0)===(q.deck||0)&&Math.abs(p.x-q.x)<48);if(q){q.taken=true;p.tool++;p.toolType=q.type;w.particles.push({x:q.x,y:q.y-25,life:35,text:'拾到'+q.name});}}
 if(p.role==='cat'&&k.attack&&(p.attackCd||0)<=0){p.attackCd=60;const target=w.players.find(q=>q.role==='mouse'&&q.alive&&!q.hidden&&(q.deck||0)===(p.deck||0)&&Math.abs(q.x-p.x)<68&&((q.x-p.x)*(p.dir||1)>=-12));if(target){target.alive=false;w.particles.push({x:target.x,y:target.y-45,life:38,text:'🐾 猫爪抓捕！'});}else w.particles.push({x:p.x+(p.dir||1)*40,y:p.y-45,life:22,text:'挥空'});}
 if(p.role==='mouse'&&k.use&&p.tool){p.aimAngle=Math.max(-0.9,Math.min(0.9,(p.aimAngle||0)+(k.left?-0.035:k.right?0.035:0)));}
