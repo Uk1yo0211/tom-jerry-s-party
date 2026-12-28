@@ -270,17 +270,76 @@ function drawChase(){
 const c=document.querySelector('#chaseCanvas');if(!c||!chaseWorld)return;
 const x=c.getContext('2d'),w=chaseWorld,t=w.tick,me=w.players.find(p=>p.id===chaseId)||w.players[0],zoom=1.48,viewW=960/zoom,viewH=540/zoom,cam=Math.max(0,Math.min(w.width-viewW,(me?me.x:0)-viewW/2)),camY=Math.max(0,Math.min(540-viewH,(me?me.y:470)-viewH*.58));
 x.clearRect(0,0,960,540);x.save();x.scale(zoom,zoom);x.translate(-cam,-camY);
-const sky=x.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#91c9df');sky.addColorStop(.52,'#f2d9b2');sky.addColorStop(1,'#d7b184');x.fillStyle=sky;x.fillRect(cam,camY,viewW,viewH);
-x.fillStyle='#e8d3b5';x.fillRect(0,0,3500,470);x.fillStyle='#7d5944';x.fillRect(0,0,3500,18);
-for(let wx=80;wx<3400;wx+=420){x.fillStyle='#68483b';x.fillRect(wx,35,180,115);x.fillStyle='#a6dce6';x.fillRect(wx+8,43,164,99);x.fillStyle='#e9f4e8';x.fillRect(wx+87,43,5,99);x.fillRect(wx+8,90,164,5);}
-for(let px of [960,1920,2880]){x.fillStyle='#a87a54';x.fillRect(px,0,24,470);x.fillStyle='#d5ad7e';x.fillRect(px+24,0,8,470);x.fillStyle='#5d4034';x.fillRect(px+32,184,18,286);x.fillStyle='#e8c99d';x.fillRect(px+50,184,5,286);x.fillStyle='#9c704e';x.fillRect(px-5,208,42,12);}
-x.fillStyle='#79513a';x.fillRect(0,220,3500,18);x.fillStyle='#d0a06c';x.fillRect(0,220,3500,6);x.fillStyle='#79513a';x.fillRect(0,65,3000,16);x.fillStyle='#d0a06c';x.fillRect(0,65,3000,6);for(let fx=0;fx<3500;fx+=960){x.fillStyle='rgba(255,245,220,.13)';x.fillRect(fx+55,25,790,175);x.fillStyle='#6f4c3b';x.fillRect(fx+55,205,790,5);x.fillStyle='#fff0d2';x.font='bold 17px system-ui';x.fillText(['厨房 · 阳台','客厅','卧室','书房'][Math.floor(fx/960)]||'房间',fx+75,42);x.fillStyle='rgba(255,245,220,.10)';x.fillRect(fx+55,245,790,210);}
-for(let xx=0;xx<3500;xx+=160){x.strokeStyle='#b98758';x.lineWidth=2;x.beginPath();x.moveTo(xx,238);x.lineTo(xx+24,470);x.stroke();}
-for(let xx=0;xx<3000;xx+=160){x.strokeStyle='#b98758';x.lineWidth=2;x.beginPath();x.moveTo(xx,81);x.lineTo(xx+20,220);x.stroke();}
-for(let i=0;i<4;i++){const bx=i*900+130;x.fillStyle=['#557d7b','#8b514d','#76503c','#68452f'][i];x.fillRect(bx,390,220,80);x.fillStyle='#d6b17c';x.fillRect(bx-10,380,240,12);x.fillStyle='#8b674c';x.fillRect(bx+360,330,190,140);x.fillStyle='#d3a06a';x.fillRect(bx+350,322,210,10);for(let j=0;j<5;j++){x.fillStyle=['#b85e52','#e0bd74','#6f8d83','#7d79a6'][j%4];x.fillRect(bx+370+j*34,345,23,38);}}
-for(let i=0;i<3;i++){const bx=280+i*1000;x.fillStyle='#8b514d';x.beginPath();x.roundRect(bx,155,220,62,16);x.fill();x.fillStyle='#d6a57e';x.fillRect(bx+12,145,196,18);x.fillStyle='#79533e';x.fillRect(bx+300,180,180,12);}
-for(let i=0;i<3;i++){const bx=180+i*900;x.fillStyle='#79533e';x.fillRect(bx,88,180,125);x.fillStyle='#d3a06a';x.fillRect(bx-8,86,196,8);for(let j=0;j<4;j++){x.fillStyle=['#b85e52','#e0bd74','#6f8d83','#7d79a6'][j];x.fillRect(bx+10+j*40,105,28,40);}}
-for(const st of w.stairs){const lo=Math.min(st.x1,st.x2),hi=Math.max(st.x1,st.x2),y1=w.decks[st.from],y2=w.decks[st.to];for(let j=0;j<12;j++){const xx=lo+j*(hi-lo)/12,yy=y1+(y2-y1)*j/12;x.fillStyle='#80563c';x.fillRect(xx,yy,26,Math.max(0,470-yy));x.fillStyle='#d5a16b';x.fillRect(xx,yy,27,6);}}
+
+// 房屋主体：统一墙面、踢脚线、木地板和规整房间分区
+x.fillStyle='#b9d5d7';x.fillRect(0,0,3500,470);
+x.fillStyle='#f1e5cf';x.fillRect(0,18,3500,452);
+x.fillStyle='#d9c5a6';x.fillRect(0,18,3500,12);
+x.fillStyle='#a77a58';x.fillRect(0,452,3500,18);
+for(let fx=0;fx<3500;fx+=960){
+ const room=Math.floor(fx/960),rw=Math.min(960,3500-fx);
+ // 房间墙面分色与天花板边线
+ x.fillStyle=['#efe2c9','#e8dfd2','#eadbd0','#e5e1d4'][room]||'#efe2c9';
+ x.fillRect(fx+8,30,rw-16,410);
+ x.fillStyle='#c6a783';x.fillRect(fx+8,432,rw-16,8);
+ // 窗户：统一尺寸，带窗框、窗格和窗台
+ const wx=fx+rw*.58;
+ x.fillStyle='#76513c';x.fillRect(wx,76,190,132);
+ x.fillStyle='#b9e0e8';x.fillRect(wx+8,84,174,116);
+ x.fillStyle='#f8f0df';x.fillRect(wx+91,84,7,116);x.fillRect(wx+8,139,174,7);
+ x.fillStyle='#9b704d';x.fillRect(wx-12,202,214,12);
+ x.fillStyle='#f6ead6';x.fillRect(wx-5,69,200,8);
+ // 房门和门框，房间之间留出可视门洞
+ if(room>0){x.fillStyle='#80563f';x.fillRect(fx+20,270,82,180);x.fillStyle='#c89564';x.fillRect(fx+28,278,66,164);x.fillStyle='#634632';x.beginPath();x.arc(fx+80,360,4,0,Math.PI*2);x.fill();}
+ // 地板木纹
+ x.fillStyle='#b98559';x.fillRect(fx,470,rw,0);
+ for(let yy=440;yy<470;yy+=10){x.strokeStyle='rgba(111,72,48,.22)';x.lineWidth=1;x.beginPath();x.moveTo(fx,yy);x.lineTo(fx+rw,yy);x.stroke();}
+ for(let xx=fx+40;xx<fx+rw;xx+=120){x.strokeStyle='rgba(111,72,48,.18)';x.beginPath();x.moveTo(xx,440);x.lineTo(xx,470);x.stroke();}
+}
+// 楼层结构：清晰的楼板和上层房间墙面
+x.fillStyle='#79513a';x.fillRect(0,220,3500,20);x.fillStyle='#d5ad7e';x.fillRect(0,220,3500,6);
+x.fillStyle='#79513a';x.fillRect(0,65,3000,18);x.fillStyle='#d5ad7e';x.fillRect(0,65,3000,6);
+for(let floor=1;floor<=2;floor++){
+ const fy=floor===1?83:238,fh=floor===1?137:205,limit=floor===1?3000:3500;
+ for(let fx=0;fx<limit;fx+=960){
+  const room=Math.floor(fx/960);
+  x.fillStyle=['#e8ddc9','#e4ded3','#e9d9d0','#e1e4d8'][room]||'#e8ddc9';
+  x.fillRect(fx+8,fy,Math.min(944,limit-fx)-16,fh);
+  x.fillStyle='#c4a27e';x.fillRect(fx+8,fy+fh-9,Math.min(944,limit-fx)-16,9);
+  const wx=fx+Math.min(944,limit-fx)*.58;
+  x.fillStyle='#76513c';x.fillRect(wx,fy+20,150,75);x.fillStyle='#b9e0e8';x.fillRect(wx+7,fy+27,136,61);
+  x.fillStyle='#f7efdf';x.fillRect(wx+73,fy+27,5,61);x.fillRect(wx+7,fy+56,136,5);
+ }
+}
+// 房间家具：按房间功能布置，留出中间通行空间
+function furnitureBed(bx,by){x.fillStyle='#77533f';x.fillRect(bx,by+35,210,70);x.fillStyle='#f4eee2';x.fillRect(bx+10,by+42,190,55);x.fillStyle='#9aafba';x.fillRect(bx+18,by+45,62,35);x.fillStyle='#c77e78';x.fillRect(bx+84,by+48,112,48);x.fillStyle='#805b42';x.fillRect(bx-5,by+100,220,9);}
+function furnitureSofa(bx,by){x.fillStyle='#6f8e88';x.fillRect(bx,by+25,220,72);x.fillStyle='#8eaaa0';x.fillRect(bx+8,by+8,204,42);x.fillStyle='#d9c4a6';x.fillRect(bx+18,by+20,55,28);x.fillRect(bx+82,by+20,55,28);x.fillRect(bx+146,by+20,55,28);x.fillStyle='#5a493d';x.fillRect(bx+12,by+96,12,12);x.fillRect(bx+198,by+96,12,12);}
+function furnitureTable(bx,by){x.fillStyle='#936443';x.fillRect(bx,by+28,190,13);x.fillRect(bx+15,by+41,12,55);x.fillRect(bx+163,by+41,12,55);x.fillStyle='#ead1a8';x.fillRect(bx+12,by+17,166,11);}
+for(let room=0;room<4;room++){
+ const bx=room*900+130,base=room===0?350:room===1?350:room===2?350:350;
+ if(room===0){ // 厨房：橱柜、冰箱、餐桌
+  x.fillStyle='#8eaa9d';x.fillRect(bx,base-18,250,18);x.fillStyle='#d8c4a6';x.fillRect(bx+8,base-42,234,24);
+  for(let k=0;k<4;k++){x.fillStyle='#f1e7d4';x.fillRect(bx+12+k*58,base-15,52,55);x.strokeStyle='#9c7958';x.strokeRect(bx+12+k*58,base-15,52,55);}
+  x.fillStyle='#d9e2df';x.fillRect(bx+275,base-110,78,150);x.fillStyle='#8ca5a5';x.fillRect(bx+283,base-102,62,65);x.fillRect(bx+283,base-30,62,62);
+  furnitureTable(bx+390,base-10);
+ }else if(room===1){ // 客厅：沙发、茶几、电视柜
+  furnitureSofa(bx,base-100);x.fillStyle='#936c4e';x.fillRect(bx+300,base-15,180,15);x.fillStyle='#302f35';x.fillRect(bx+350,base-85,95,65);x.fillStyle='#a9d5d8';x.fillRect(bx+357,base-78,81,51);
+  furnitureTable(bx+55,base+5);
+ }else if(room===2){ // 卧室：床、床头柜、衣柜
+  furnitureBed(bx,base-110);x.fillStyle='#936b4b';x.fillRect(bx+280,base-145,105,145);x.fillStyle='#d4b58c';x.fillRect(bx+290,base-135,42,125);x.fillRect(bx+338,base-135,38,125);
+  x.fillStyle='#9c7758';x.fillRect(bx+420,base-35,70,35);x.fillStyle='#e9d5ad';x.fillRect(bx+428,base-43,54,8);
+ }else{ // 书房：书架、书桌、台灯
+  x.fillStyle='#815b41';x.fillRect(bx,base-160,190,160);for(let sy=0;sy<3;sy++){x.fillStyle='#d2a16b';x.fillRect(bx,base-115+sy*48,190,7);for(let k=0;k<5;k++){x.fillStyle=['#a95e52','#d2b16e','#6f8d83','#7d79a6'][k%4];x.fillRect(bx+10+k*35,base-151+sy*48,25,34);}}
+  furnitureTable(bx+260,base-4);x.fillStyle='#e8c778';x.beginPath();x.arc(bx+420,base-25,13,0,Math.PI*2);x.fill();x.strokeStyle='#79533e';x.lineWidth=4;x.beginPath();x.moveTo(bx+420,base-12);x.lineTo(bx+420,base+18);x.stroke();
+ }
+}
+// 楼梯绘制为贴墙的实体梯段和扶手，不再画成贯穿房间的实心柱
+for(const st of w.stairs){
+ const lo=Math.min(st.x1,st.x2),hi=Math.max(st.x1,st.x2),y1=w.decks[st.from],y2=w.decks[st.to],steps=12;
+ x.strokeStyle='#684632';x.lineWidth=7;x.beginPath();x.moveTo(lo,y1);x.lineTo(hi,y2);x.stroke();
+ for(let n=0;n<steps;n++){const xx=lo+n*(hi-lo)/steps,yy=y1+(y2-y1)*n/steps;x.fillStyle='#9b704d';x.fillRect(xx,yy,Math.max(12,(hi-lo)/steps),7);x.fillStyle='#d6b184';x.fillRect(xx,yy,Math.max(12,(hi-lo)/steps),2);}
+ x.strokeStyle='#76543c';x.lineWidth=4;x.beginPath();x.moveTo(lo,y1-48);x.lineTo(hi,y2-48);x.stroke();
+}
 x.fillStyle='#87bd69';x.fillRect(3500,0,1300,470);x.fillStyle='#6b9c55';x.fillRect(3500,445,1300,25);
 for(let fx=3550;fx<4800;fx+=90){x.fillStyle='#e7d49a';x.fillRect(fx,365+(fx%3)*4,8,80);x.fillRect(fx-8,390,24,7);x.fillRect(fx-8,425,24,7);}
 for(const tx of [3720,4230,4650]){x.fillStyle='#79533e';x.fillRect(tx,300,22,150);x.fillStyle='#4d8b52';x.beginPath();x.arc(tx+10,275,65,0,Math.PI*2);x.fill();x.fillStyle='#75ad62';x.beginPath();x.arc(tx-22,290,38,0,Math.PI*2);x.arc(tx+38,292,38,0,Math.PI*2);x.fill();}
