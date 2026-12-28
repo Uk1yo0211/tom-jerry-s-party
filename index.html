@@ -245,10 +245,46 @@ x.fillStyle='#704c69';x.fillRect(2110,320,250,110);x.fillStyle='#b8a4d4';x.fillR
 x.fillStyle='#75452f';x.fillRect(2490,340,90,90);x.fillStyle='#231a20';x.beginPath();x.ellipse(2535,430,38,28,0,Math.PI,Math.PI*2);x.fill();x.fillStyle='#fff1ce';x.font='bold 18px system-ui';x.fillText('逃生洞',2490,325);
 for(const q of w.walls)if(!q.broken){x.fillStyle='#a95e43';x.fillRect(q.x,q.y,q.w,q.h);for(let yy=q.y;yy<q.y+q.h;yy+=24){x.fillStyle='#e49a70';x.fillRect(q.x+3,yy,28,5);}}
 for(const q of w.tools)if(!q.taken){x.save();x.translate(q.x,q.y+Math.sin(t/9+q.x)*5);x.font='34px system-ui';x.textAlign='center';x.fillText(q.type,0,0);x.fillStyle='#594333';x.font='12px system-ui';x.fillText(q.name,0,18);x.restore();}
-for(const p of w.players){if(!p.alive)continue;x.save();x.translate(p.x,p.y+Math.sin(t/6+p.x)*2);x.globalAlpha=p.hidden?.35:1;
-if(p.role==='cat'){x.fillStyle='#8796a6';x.beginPath();x.ellipse(0,-20,22,27,0,0,Math.PI*2);x.fill();x.beginPath();x.moveTo(-17,-39);x.lineTo(-22,-61);x.lineTo(-5,-48);x.moveTo(17,-39);x.lineTo(22,-61);x.lineTo(5,-48);x.fill();x.fillStyle='#f3d6c7';x.beginPath();x.ellipse(0,-12,16,11,0,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(-7,-29,6,0,Math.PI*2);x.arc(7,-29,6,0,Math.PI*2);x.fill();x.fillStyle='#25252a';x.beginPath();x.arc(-6,-29,2.5,0,Math.PI*2);x.arc(8,-29,2.5,0,Math.PI*2);x.fill();x.fillStyle='#e98c9a';x.beginPath();x.arc(0,-18,4,0,Math.PI*2);x.fill();}
-else{x.fillStyle='#b77a50';x.beginPath();x.ellipse(0,-19,15,22,0,0,Math.PI*2);x.fill();x.fillStyle='#d9a17a';x.beginPath();x.arc(-10,-39,9,0,Math.PI*2);x.arc(10,-39,9,0,Math.PI*2);x.fill();x.fillStyle='#f2c4b0';x.beginPath();x.arc(-10,-39,5,0,Math.PI*2);x.arc(10,-39,5,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(5,-26,5,0,Math.PI*2);x.fill();x.fillStyle='#24242a';x.beginPath();x.arc(6,-26,2,0,Math.PI*2);x.fill();}
-x.fillStyle='#594333';x.beginPath();x.ellipse(-8,0,7,4,0,0,Math.PI*2);x.ellipse(9,0,7,4,0,0,Math.PI*2);x.fill();if(p.toolType){x.font='17px system-ui';x.fillText(p.toolType,20,-35);}if(p.id===chaseId||chaseMode==='ai'&&p===w.players[0]){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(0,-20,31,0,Math.PI*2);x.stroke();}x.restore();}
+for(const p of w.players){if(!p.alive)continue;
+const moving=!!(p.input&&(p.input.left||p.input.right))||(p.id===chaseId&&(chaseKeys.left||chaseKeys.right))||(chaseMode==='ai'&&p.ai);
+const runPhase=t*.34+(p.x*.02),swing=moving?Math.sin(runPhase)*8:Math.sin(t*.07+p.x)*1.5;
+x.save();x.translate(p.x,p.y);x.scale(p.dir===-1?-1:1,1);x.globalAlpha=p.hidden?.4:1;
+const jumping=p.y<385,bodyBob=jumping?-3:Math.abs(Math.sin(runPhase))*(moving?3:1);
+x.translate(0,bodyBob);
+// soft character shadow
+x.globalAlpha*=.22;x.fillStyle='#382b2a';x.beginPath();x.ellipse(0,2,22,5,0,0,Math.PI*2);x.fill();x.globalAlpha=p.hidden?.4:1;
+// tail
+x.strokeStyle=p.role==='cat'?'#788797':'#a66b48';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-13,-20);x.quadraticCurveTo(-31,-35+Math.sin(runPhase)*5,-28,-49+Math.sin(runPhase*1.4)*4);x.stroke();
+// legs and shoes
+x.strokeStyle=p.role==='cat'?'#687789':'#915b3c';x.lineWidth=7;x.lineCap='round';
+x.beginPath();x.moveTo(-7,-8);x.lineTo(-9+swing,-1);x.moveTo(7,-8);x.lineTo(9-swing,-1);x.stroke();
+x.fillStyle='#594333';x.beginPath();x.ellipse(-10+swing,-1,8,4,0,0,Math.PI*2);x.ellipse(10-swing,-1,8,4,0,0,Math.PI*2);x.fill();
+// body
+if(p.role==='cat'){
+x.fillStyle='#8796a6';x.beginPath();x.ellipse(0,-22,21,27,jumping?-.12:0,0,Math.PI*2);x.fill();
+x.fillStyle='#aeb9c3';x.beginPath();x.ellipse(0,-13,14,12,0,0,Math.PI*2);x.fill();
+x.fillStyle='#8796a6';x.beginPath();x.moveTo(-16,-40);x.lineTo(-22,-63);x.lineTo(-4,-49);x.moveTo(16,-40);x.lineTo(22,-63);x.lineTo(4,-49);x.closePath();x.fill();
+x.fillStyle='#e7a0a5';x.beginPath();x.moveTo(-15,-43);x.lineTo(-18,-56);x.lineTo(-7,-48);x.moveTo(15,-43);x.lineTo(18,-56);x.lineTo(7,-48);x.fill();
+x.fillStyle='#f3d6c7';x.beginPath();x.ellipse(0,-13,15,10,0,0,Math.PI*2);x.fill();
+x.fillStyle='#fff';x.beginPath();x.ellipse(-7,-31,6,8,0,0,Math.PI*2);x.ellipse(7,-31,6,8,0,0,Math.PI*2);x.fill();
+x.fillStyle='#25252a';x.beginPath();x.arc(-6,-30,2.8,0,Math.PI*2);x.arc(8,-30,2.8,0,Math.PI*2);x.fill();
+x.fillStyle='#e98c9a';x.beginPath();x.arc(0,-19,4,0,Math.PI*2);x.fill();
+}else{
+x.fillStyle='#b77a50';x.beginPath();x.ellipse(0,-20,15,22,0,0,Math.PI*2);x.fill();
+x.fillStyle='#d9a17a';x.beginPath();x.arc(-10,-40,9,0,Math.PI*2);x.arc(10,-40,9,0,Math.PI*2);x.fill();
+x.fillStyle='#f2c4b0';x.beginPath();x.arc(-10,-40,5,0,Math.PI*2);x.arc(10,-40,5,0,Math.PI*2);x.fill();
+x.fillStyle='#fff';x.beginPath();x.arc(5,-27,5,0,Math.PI*2);x.fill();x.fillStyle='#24242a';x.beginPath();x.arc(6,-27,2,0,Math.PI*2);x.fill();
+x.fillStyle='#f2c4b0';x.beginPath();x.ellipse(7,-17,9,6,0,0,Math.PI*2);x.fill();
+}
+// arms swing while running
+x.strokeStyle=p.role==='cat'?'#8796a6':'#b77a50';x.lineWidth=7;x.beginPath();x.moveTo(-13,-29);x.lineTo(-20-swing*.45,-17);x.moveTo(13,-29);x.lineTo(20+swing*.45,-18);x.stroke();
+// whiskers
+x.strokeStyle='#fff0df';x.lineWidth=1.5;x.beginPath();x.moveTo(7,-18);x.lineTo(22,-22);x.moveTo(8,-15);x.lineTo(23,-13);x.stroke();
+if(p.toolType){x.font='20px system-ui';x.textAlign='center';x.fillText(p.toolType,25,-48);}
+if(p.stun>0||p.slow>0){x.font='19px system-ui';x.textAlign='center';x.fillText(p.stun>0?'⚡':'💤',0,-72);}
+if(p.id===chaseId||(chaseMode==='ai'&&p===w.players[0])){x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,-25,34,0,Math.PI*2);x.stroke();}
+x.restore();
+}
 for(const p of w.particles){x.globalAlpha=Math.max(0,p.life/45);x.font='25px system-ui';x.fillText(p.text,p.x,p.y-(45-p.life)*.6);}x.globalAlpha=1;x.restore();
 x.textAlign='left';x.fillStyle='#26384a';x.font='bold 16px system-ui';x.fillText('已逃脱 '+w.players.filter(p=>p.escaped).length+' / 4',18,28);x.fillText('封锁 '+w.walls.filter(q=>!q.broken).length+' 处',18,50);
 const i=document.querySelector('#chaseInfo');if(i&&!w.over)i.textContent='🍴 餐叉可击退猫 · 🛏️ 枕头可减速猫 · 🔨 破墙';const cl=document.querySelector('#chaseClock');if(cl)cl.textContent=String(Math.floor(w.time/60)).padStart(2,'0')+':'+String(w.time%60).padStart(2,'0');
