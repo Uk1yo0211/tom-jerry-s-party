@@ -257,10 +257,10 @@ if(p.tool<=0){p.tool=0;p.toolType='';p.aimAngle=0;}else if(!p.toolType){p.tool=0
 }
 if(w.projectiles){for(const q of w.projectiles){q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life--;const hit=w.players.find(t=>t.alive&&t.id!==q.owner&&(t.deck||0)===q.deck&&Math.abs(t.x-q.x)<22&&Math.abs(t.y-q.y)<42);if(hit){if(q.type==='🍴'){hit.stun=100;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'⚡ 投掷击退'});}else if(q.type==='🛏️'){hit.slow=150;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'💤 投掷减速'});}q.life=0;}if(q.type==='🔨'&&w.hole&&w.hole.open<15&&q.deck===0&&Math.abs(q.x-w.hole.x)<30){w.hole.hp++;q.life=0;w.particles.push({x:w.hole.x,y:440,life:25,text:'砸开 '+w.hole.hp+'/15'});if(w.hole.hp>=15)w.hole.open=15;}}w.projectiles=w.projectiles.filter(q=>q.life>0&&q.x>0&&q.x<w.width);}
  if((w.toolSpawnClock||0)>0)w.toolSpawnClock--;if(w.toolSpawnClock<=0){spawnChaseTools();w.toolSpawnClock=900;w.particles.push({x:Math.max(100,me.x),y:330,life:45,text:'新道具已刷新！'});}
-if(!w.hole){w.holeSpawnClock--;if(w.holeSpawnClock<=0){w.hole={x:140+Math.floor(Math.random()*(w.width-280)),hp:0,open:0};w.particles.push({x:w.hole.x,y:440,life:55,text:'地面出现神秘洞口！快去寻找'});}}
+if(!w.hole){w.holeSpawnClock--;if(w.holeSpawnClock<=0){const hx=140+Math.floor(Math.random()*(w.width-280)),hr=Math.min(2,Math.floor(hx/960));w.hole={x:hx,y:hr===1?400:470,hp:0,open:0};w.particles.push({x:w.hole.x,y:w.hole.y-28,life:55,text:'地面出现神秘洞口！快去寻找'});}}
 const cat=w.players.find(p=>p.role==='cat'&&p.alive);
 // 猫必须主动按攻击键才能抓捕，取消碰撞自动抓捕。
-for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(w.hole&&w.hole.open>=15&&(m.deck||0)===0&&Math.abs(m.x-w.hole.x)<42){m.alive=false;m.escaped=true;w.particles.push({x:w.hole.x,y:440,life:50,text:'🐭 逃进洞里！'});}
+for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(w.hole&&w.hole.open>=15&&Math.abs(m.x-w.hole.x)<42&&Math.abs(m.y-w.hole.y)<8){m.alive=false;m.escaped=true;w.particles.push({x:w.hole.x,y:440,life:50,text:'🐭 逃进洞里！'});}
 w.particles=w.particles.filter(p=>p.life-->0);
 if(me&&chaseKeys){chaseKeys.throw=false;}
 const escaped=w.players.filter(p=>p.escaped).length,alive=w.players.filter(p=>p.role==='mouse'&&p.alive).length;
@@ -295,7 +295,7 @@ for(const st of w.stairs){if(st.x1<roomLeft+960&&st.x2>roomLeft){const low=Math.
 // 可破坏障碍
 for(const q of w.walls||[])if(!q.broken){x.fillStyle='#a95e43';x.fillRect(q.x,q.y,q.w,q.h);for(let yy=q.y;yy<q.y+q.h;yy+=20){x.fillStyle='#e49a70';x.fillRect(q.x+3,yy,30,5);}}
 // 逃生洞：在房间地板随机出现
-if(w.hole){x.fillStyle='#3d2927';x.beginPath();x.ellipse(w.hole.x,470,36,11,0,0,Math.PI*2);x.fill();if(w.hole.open>=15){x.fillStyle='#17131b';x.beginPath();x.ellipse(w.hole.x,468,28,8,0,0,Math.PI*2);x.fill();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('洞口已打开',w.hole.x-36,442);}else{x.strokeStyle='#c28a54';x.lineWidth=5;x.beginPath();x.ellipse(w.hole.x,469,30,9,0,0,Math.PI*2);x.stroke();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('🔨 '+w.hole.hp+'/15',w.hole.x-22,442);}}
+if(w.hole){x.fillStyle='#3d2927';x.beginPath();x.ellipse(w.hole.x,w.hole.y,36,11,0,0,Math.PI*2);x.fill();if(w.hole.open>=15){x.fillStyle='#17131b';x.beginPath();x.ellipse(w.hole.x,w.hole.y-2,28,8,0,0,Math.PI*2);x.fill();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('洞口已打开',w.hole.x-36,w.hole.y-28);}else{x.strokeStyle='#c28a54';x.lineWidth=5;x.beginPath();x.ellipse(w.hole.x,469,30,9,0,0,Math.PI*2);x.stroke();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('🔨 '+w.hole.hp+'/15',w.hole.x-22,w.hole.y-28);}}
 // 平台碰撞面高亮描边，强化可站立感
 for(const pl of w.platforms||[]){x.fillStyle='#3d2b29';x.fillRect(pl.x,pl.y,pl.w,Math.max(0,(room===1?400:470)-pl.y));x.fillStyle=pl.type==='balcony'?'#d6b17c':'#b98455';x.fillRect(pl.x-5,pl.y-7,pl.w+10,10);x.fillStyle='#f2d7a9';x.fillRect(pl.x-3,pl.y-7,pl.w+6,3);}
 // 道具与投掷物
