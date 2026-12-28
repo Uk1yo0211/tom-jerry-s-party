@@ -43,6 +43,7 @@ footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-heigh
 <section class="section"><div class="section-head"><div><h2>👫 和朋友一起玩</h2><div class="sub">多人派对入口</div></div><span class="pill">联机功能准备中</span></div>
 <div class="online"><div class="panel"><h3>🏠 创建游戏房间</h3><p>创建一个派对房间，生成邀请码，邀请朋友加入。</p><div class="actions"><button class="secondary" onclick="room('create')">创建房间</button></div></div><div class="panel"><h3>🔑 加入朋友房间</h3><p>输入朋友分享给你的房间邀请码。</p><input class="field" id="roomcode" placeholder="输入 6 位邀请码" maxlength="6"><div class="actions"><button class="soft" onclick="room('join')">加入房间</button></div></div></div>
 <div class="panel" id="roomStatus" style="display:none;margin-top:14px"><h3>🎉 派对房间 <span id="activeCode"></span></h3><p id="roomHint">正在连接房间…</p><div id="playerList" style="display:flex;gap:8px;flex-wrap:wrap"></div><div class="actions" style="margin-top:12px"><button class="soft" onclick="shareRoom()">分享邀请链接</button><button class="soft" onclick="leaveRoom()">离开房间</button></div></div>
+<div class="panel" id="multiGame" style="margin-top:14px"><h3>🧀 双人实时抢奶酪</h3><p>房间内至少有两位玩家时，点击开始即可一起比赛。30 秒内收集更多奶酪获胜！</p><div class="actions"><button class="primary" id="mpStart" onclick="startMultiplayerCheese()">开始双人抢奶酪</button><button class="soft" id="mpCatch" onclick="catchMultiplayerCheese()" disabled>🧀 抢奶酪！</button></div><div class="score" id="mpClock">等待开始</div><div id="mpScores" class="notice">你的得分：0 ｜ 对手：0</div></div>
 <div class="notice">已接入 Supabase 实时房间：创建者和好友可以从不同设备进入同一个邀请码房间，并实时看到成员加入与离开。当前阶段先完成房间大厅；游戏内实时对战同步将在下一步接入。</div></section>
 <footer>猫鼠派对 · 一个属于朋友们的小游戏乐园<br>非官方粉丝概念原型。角色名称及相关形象归其各自权利人所有；正式公开运营前需取得必要授权。</footer>
 </div>
@@ -53,7 +54,7 @@ const SUPABASE_URL='https://rmrbtphbzydkhygipqan.supabase.co';
 const SUPABASE_KEY='sb_publishable_I103BX4O1i7T94yxvF_jSg_O7uB9HzR';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const playerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
-let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';
+let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';\nlet mpScores={},mpActive=false,mpSeconds=30,mpTimer=null;
 
 function choose(el){document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=el.dataset.name;document.querySelector('#chosen').textContent='当前：'+selected}
 function openGame(type){clearInterval(timer);gameType=type;score=0;const modal=document.querySelector('#modal'),area=document.querySelector('#playArea');modal.classList.add('show');
@@ -90,6 +91,12 @@ async function room(action){
   });
   panel.scrollIntoView({behavior:'smooth',block:'center'});
 }
+function updateMpScores(){const others=Object.entries(mpScores).filter(([id])=>id!==playerId);const other=others.reduce((n,[,v])=>n+v,0);document.querySelector('#mpScores').textContent='你的得分：'+(mpScores[playerId]||0)+' ｜ 对手：'+other;}
+function beginMpRound(){clearInterval(mpTimer);mpActive=true;mpSeconds=30;mpScores={[playerId]:0};document.querySelector('#mpCatch').disabled=false;document.querySelector('#mpStart').disabled=true;document.querySelector('#mpClock').textContent='剩余 30 秒';updateMpScores();mpTimer=setInterval(()=>{mpSeconds--;document.querySelector('#mpClock').textContent='剩余 '+mpSeconds+' 秒';if(mpSeconds<=0)finishMpRound();},1000);}
+function startMultiplayerCheese(){if(!roomChannel){alert('请先创建或加入房间。');return;}const players=Object.values(roomChannel.presenceState()).flat();if(players.length<2){alert('请先邀请至少一位朋友加入房间！');return;}beginMpRound();roomChannel.send({type:'broadcast',event:'cheese-game',payload:{action:'start'}});}
+function catchMultiplayerCheese(){if(!mpActive)return;mpScores[playerId]=(mpScores[playerId]||0)+1;updateMpScores();roomChannel?.send({type:'broadcast',event:'cheese-game',payload:{action:'score',id:playerId,score:mpScores[playerId]}});}
+function finishMpRound(){clearInterval(mpTimer);mpActive=false;document.querySelector('#mpCatch').disabled=true;document.querySelector('#mpStart').disabled=false;document.querySelector('#mpClock').textContent='比赛结束！';const entries=Object.entries(mpScores).sort((a,b)=>b[1]-a[1]);const winner=entries[0]?.[0]===playerId?'你赢了！🎉':'朋友赢了！再来一局？';document.querySelector('#mpClock').textContent+=' '+winner;roomChannel?.send({type:'broadcast',event:'cheese-game',payload:{action:'finish'}});}
+function handleCheeseMessage(payload){if(!payload)return;if(payload.action==='start'){beginMpRound();}else if(payload.action==='score'){mpScores[payload.id]=payload.score;updateMpScores();}else if(payload.action==='finish'&&mpActive){clearInterval(mpTimer);mpActive=false;document.querySelector('#mpCatch').disabled=true;document.querySelector('#mpStart').disabled=false;document.querySelector('#mpClock').textContent='比赛结束！';}}
 function renderPlayers(){
   if(!roomChannel)return;
   const state=roomChannel.presenceState(),players=Object.values(state).flat();
