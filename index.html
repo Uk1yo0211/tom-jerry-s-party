@@ -210,16 +210,16 @@ advLoop=requestAnimationFrame(draw);
 function stopChase(){if(chaseLoop)cancelAnimationFrame(chaseLoop);chaseLoop=null;if(chaseChannel){chaseChannel.unsubscribe();chaseChannel=null;}chaseWorld=null;chaseKeys={};}
 function showChaseLobby(){stopChase();document.querySelector('#playArea').innerHTML='<div class="chase-lobby"><div style="font-size:48px">🐱 🧀 🐭</div><h3>猫鼠大逃亡</h3><p>5 名玩家：1 只猫对抗 4 只鼠。老鼠收集道具破坏墙洞封锁，至少 2 只进入洞中获胜；猫抓住全部老鼠获胜。</p><div class="chase-choice"><button onclick="setChaseMode(\'ai\')">🤖 单机 AI</button><button onclick="startChaseTestRoom()">🧪 无 AI 测试房间</button><button onclick="setChaseMode(\'online\')">🌐 五人联机</button></div><div id="chaseSetup"></div></div>';setChaseMode('ai');}
 function setChaseMode(m){chaseMode=m;const el=document.querySelector('#chaseSetup');if(!el)return;if(m==='ai'){el.innerHTML='<p>选择你的角色，其余由电脑 AI 控制。</p><div class="chase-choice"><button onclick="chaseRole=\'mouse\'">🐭 扮演老鼠</button><button onclick="chaseRole=\'cat\'">🐱 扮演猫</button></div><button class="primary" onclick="startChaseAI()">开始单机</button>';}else{el.innerHTML='<p>创建房间或输入好友邀请码。先进入的玩家为猫，其余为鼠。</p><button class="primary" onclick="createChaseRoom()">创建五人房间</button><p>输入邀请码加入</p><input class="field" id="chaseCode" maxlength="6" placeholder="6 位邀请码"><button class="secondary" onclick="joinChaseRoom()">加入房间</button><div id="chaseRoomInfo"></div>';}}
-function makeChaseWorld(){return {width:3400,players:[],decks:[450,310,170],stairs:[{x:520,x1:390,x2:650,from:0,to:1,dir:1,style:'switchback'},{x:1110,x1:980,x2:1240,from:1,to:2,dir:-1,style:'spiral'},{x:1740,x1:1610,x2:1870,from:0,to:1,dir:1,style:'switchback'},{x:2290,x1:2160,x2:2420,from:1,to:2,dir:-1,style:'spiral'}],walls:[{x:760,y:245,w:34,h:190,hp:0,broken:false},{x:1770,y:245,w:34,h:190,hp:0,broken:false}],tools:[],toolSpawnClock:600,hole:null,holeSpawnClock:900+Math.floor(Math.random()*900),hides:[{x:430,y:390,w:160,h:90,label:'餐桌'},{x:1010,y:390,w:150,h:100,label:'沙发'},{x:1510,y:390,w:170,h:100,label:'大床'}],time:900,over:false,result:'',tick:0,particles:[]};}
-function spawnChaseTools(){const w=chaseWorld;if(!w)return;const spots=[{x:180,y:390,deck:0},{x:620,y:285,deck:1},{x:1180,y:145,deck:2},{x:1660,y:285,deck:1},{x:2050,y:390,deck:0},{x:2460,y:285,deck:1},{x:2720,y:390,deck:0},{x:2960,y:390,deck:0},{x:3240,y:390,deck:0},{x:850,y:145,deck:2},{x:2200,y:145,deck:2}];const types=[['🔨','小锤子'],['🍴','餐叉'],['🛏️','软枕头']];for(let i=0;i<4;i++){const s=spots[Math.floor(Math.random()*spots.length)],v=types[Math.floor(Math.random()*types.length)];w.tools.push({x:s.x,y:s.y,deck:s.deck,taken:false,type:v[0],name:v[1]});}}
-function startChaseAI(){stopChase();chaseMode='ai';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=[{id:chaseId,role:chaseRole,x:chaseRole==='cat'?90:160,y:390,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0},...Array.from({length:4},(_,i)=>({id:'bot'+i,role:chaseRole==='cat'?'mouse':i===0?'cat':'mouse',x:220+i*125,y:450,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:true,vy:0}))];renderChaseGame();}
-function startChaseTestRoom(){stopChase();chaseMode='test';chaseRole='mouse';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=[{id:chaseId,role:'mouse',x:160,y:450,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0}];chaseWorld.testRoom=true;renderChaseGame();const info=document.querySelector('#chaseInfo');if(info)info.textContent='测试房间：没有猫和鼠 AI，可专心测试楼梯与道具';}
+function makeChaseWorld(){return {width:1900,players:[],decks:[470,370,270],stairs:[],platforms:[{x:170,y:380,w:220,type:'sink',label:'洗手池'},{x:500,y:365,w:260,type:'bookshelf',label:'书架顶'},{x:850,y:300,w:300,type:'balcony',label:'阳台'},{x:1260,y:365,w:250,type:'cabinet',label:'橱柜顶'},{x:1540,y:405,w:180,type:'sofa',label:'沙发背'}],walls:[{x:720,y:405,w:38,h:65,hp:0,broken:false},{x:1370,y:405,w:38,h:65,hp:0,broken:false}],tools:[],toolSpawnClock:600,hole:null,holeSpawnClock:900+Math.floor(Math.random()*900),hides:[{x:430,y:390,w:160,h:80,label:'餐桌'},{x:1020,y:390,w:150,h:80,label:'沙发'},{x:1510,y:390,w:170,h:80,label:'大床'}],time:900,over:false,result:'',tick:0,particles:[]};}
+function spawnChaseTools(){const w=chaseWorld;if(!w)return;const spots=[{x:120,y:440,deck:0},{x:280,y:350,deck:1},{x:610,y:335,deck:1},{x:970,y:270,deck:2},{x:1120,y:440,deck:0},{x:1400,y:335,deck:1},{x:1630,y:375,deck:1},{x:1810,y:440,deck:0}];const types=[['🔨','小锤子'],['🍴','餐叉'],['🛏️','软枕头']];for(let i=0;i<4;i++){const a=spots[Math.floor(Math.random()*spots.length)],v=types[Math.floor(Math.random()*types.length)];w.tools.push({x:a.x,y:a.y,deck:a.deck,taken:false,type:v[0],name:v[1]});}}
+function startChaseAI(){stopChase();chaseMode='ai';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=[{id:chaseId,role:chaseRole,x:chaseRole==='cat'?90:160,y:470,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0},...Array.from({length:4},(_,i)=>({id:'bot'+i,role:chaseRole==='cat'?'mouse':i===0?'cat':'mouse',x:220+i*125,y:470,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:true,vy:0}))];renderChaseGame();}
+function startChaseTestRoom(){stopChase();chaseMode='test';chaseRole='mouse';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=[{id:chaseId,role:'mouse',x:160,y:470,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0}];chaseWorld.testRoom=true;renderChaseGame();const info=document.querySelector('#chaseInfo');if(info)info.textContent='测试房间：没有猫和鼠 AI，可专心测试楼梯与道具';}
 async function createChaseRoom(){chaseRoom=Math.random().toString(36).slice(2,8).toUpperCase();await connectChaseRoom(true);}
 async function joinChaseRoom(){chaseRoom=(document.querySelector('#chaseCode').value||'').trim().toUpperCase();if(chaseRoom.length!==6){alert('请输入 6 位邀请码');return;}await connectChaseRoom(false);}
 async function connectChaseRoom(host){await loadChaseSDK();if(!window.supabase){alert('联机组件加载失败，请检查网络');return;}const client=window.supabase.createClient('https://rmrbtphbzydkhygipqan.supabase.co','sb_publishable_I103BX4O1i7T94yxvF_jSg_O7uB9HzR');chaseChannel=client.channel('chase-'+chaseRoom,{config:{presence:{key:chaseId},broadcast:{self:false}}});chaseChannel.on('presence',{event:'sync'},()=>{chasePlayers=Object.values(chaseChannel.presenceState()).flat();updateChaseLobby();});chaseChannel.on('broadcast',{event:'input'},({payload})=>{if(chaseHost&&chaseWorld){const p=chaseWorld.players.find(q=>q.id===payload.id);if(p)p.input=payload.input;}});chaseChannel.on('broadcast',{event:'state'},({payload})=>{if(!chaseHost&&payload){chaseWorld=payload;drawChase();}});chaseChannel.on('broadcast',{event:'start'},({payload})=>{chaseWorld=payload;renderChaseGame();});chaseChannel.subscribe(async s=>{if(s==='SUBSCRIBED'){chaseHost=host;await chaseChannel.track({id:chaseId,name:host?'猫玩家':'鼠玩家',role:host?'cat':'mouse'});updateChaseLobby();}});}
 function updateChaseLobby(){const el=document.querySelector('#chaseRoomInfo');if(!el)return;const n=chasePlayers.length;el.innerHTML='<p>邀请码：<b style="font-size:23px;letter-spacing:3px">'+chaseRoom+'</b></p><button class="soft" onclick="copyChaseInvite()">复制邀请链接</button><div class="chase-players">'+chasePlayers.map((p,i)=>'<span class="chase-player">'+(i?'🐭':'🐱')+' '+p.name+'</span>').join('')+'</div><p>'+n+' / 5 人，'+(n===5?'房间已满，可以开始':'等待好友加入…')+'</p>'+(chaseHost&&n===5?'<button class="primary" onclick="startChaseOnline()">开始游戏</button>':'');}
 function copyChaseInvite(){const u=location.origin+location.pathname+'?chase='+chaseRoom;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(()=>alert('邀请链接已复制'));else prompt('复制链接',u);}
-function startChaseOnline(){if(!chaseHost||chasePlayers.length!==5){alert('需要 5 名玩家');return;}chaseMode='online';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=chasePlayers.map((p,i)=>({id:p.id,role:p.role||'mouse',x:p.role==='cat'?90:150+i*115,y:390,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0,input:{}}));chaseChannel.send({type:'broadcast',event:'start',payload:chaseWorld});renderChaseGame();}
+function startChaseOnline(){if(!chaseHost||chasePlayers.length!==5){alert('需要 5 名玩家');return;}chaseMode='online';chaseWorld=makeChaseWorld();spawnChaseTools();chaseWorld.players=chasePlayers.map((p,i)=>({id:p.id,role:p.role||'mouse',x:p.role==='cat'?90:150+i*115,y:470,deck:0,alive:true,tool:0,toolType:'',stun:0,slow:0,ai:false,vy:0,input:{}}));chaseChannel.send({type:'broadcast',event:'start',payload:chaseWorld});renderChaseGame();}
 function renderChaseGame(){const a=document.querySelector('#playArea');a.innerHTML='<canvas id="chaseCanvas" width="960" height="540"></canvas><div class="chase-hud"><div class="chase-top"><span class="chase-pill" id="chaseInfo">探索房间、收集道具，至少两只鼠逃出</span><span class="chase-pill" id="chaseClock">15:00</span></div><div class="chase-controls"><div class="chase-directions"><button class="chase-key" id="chaseLeft">◀</button><button class="chase-key" id="chaseRight">▶</button></div><div style="display:flex;gap:8px;pointer-events:auto"><button class="chase-action" id="chaseAttack">攻击</button><button class="chase-action" id="chasePickup">拾取</button><button class="chase-action" id="chaseUse">投掷</button><button class="chase-action" id="chaseSkill">技能</button><button class="chase-action" id="chaseJump">跳跃</button><button class="chase-action" id="chaseDown">下楼</button></div></div></div>';const localPlayer=chaseWorld.players.find(p=>p.id===chaseId)||chaseWorld.players[0];const isCat=localPlayer&&localPlayer.role==='cat';document.querySelector('#chaseAttack').hidden=!isCat;document.querySelector('#chasePickup').hidden=!!isCat;document.querySelector('#chaseUse').hidden=!!isCat;document.querySelector('#chaseInfo').textContent=isCat?'猫：靠近老鼠后按攻击抓捕':'鼠：拾取道具、投掷干扰、使用技能并寻找逃生路线';const hold=(id,k)=>{const b=document.querySelector('#'+id);b.type='button';b.setAttribute('draggable','false');b.onselectstart=e=>{e.preventDefault();return false;};b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();chaseKeys[k]=true;if(b.setPointerCapture)b.setPointerCapture(e.pointerId);};const u=e=>{if(e){e.preventDefault();e.stopPropagation();}chaseKeys[k]=false;};b.onpointerup=u;b.onpointercancel=u;b.onlostpointercapture=()=>{chaseKeys[k]=false;};b.ondragstart=e=>e.preventDefault();b.oncontextmenu=e=>e.preventDefault();};hold('chaseLeft','left');hold('chaseRight','right');const jumpBtn=document.querySelector('#chaseJump');jumpBtn.type='button';jumpBtn.setAttribute('draggable','false');jumpBtn.onselectstart=e=>{e.preventDefault();return false;};const triggerJump=e=>{e.preventDefault();e.stopPropagation();chaseKeys.jump=true;setTimeout(()=>{chaseKeys.jump=false;},180);};jumpBtn.addEventListener('pointerdown',triggerJump,{passive:false});jumpBtn.addEventListener('contextmenu',e=>e.preventDefault());jumpBtn.addEventListener('dragstart',e=>e.preventDefault());const downBtn=document.querySelector('#chaseDown');downBtn.type='button';downBtn.setAttribute('draggable','false');downBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();chaseKeys.down=true;setTimeout(()=>chaseKeys.down=false,160);},{passive:false});downBtn.addEventListener('contextmenu',e=>e.preventDefault());for(const id of ['chaseSkill','chaseAttack','chasePickup']){const b=document.querySelector('#'+id);b.type='button';b.setAttribute('draggable','false');b.onselectstart=e=>{e.preventDefault();return false;};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const key=id==='chaseSkill'?'skill':id==='chaseAttack'?'attack':'pickup';chaseKeys[key]=true;setTimeout(()=>chaseKeys[key]=false,180);},{passive:false});b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('dragstart',e=>e.preventDefault());}
 window.onblur=()=>{chaseKeys.left=false;chaseKeys.right=false;chaseKeys.jump=false;chaseKeys.use=false;chaseKeys.throw=false;chaseKeys.attack=false;chaseKeys.pickup=false;chaseKeys.skill=false;chaseKeys.down=false;};document.onvisibilitychange=()=>{if(document.hidden)window.onblur?.();};const useBtn=document.querySelector('#chaseUse');useBtn.type='button';useBtn.setAttribute('draggable','false');let useStarted=0;useBtn.onpointerdown=e=>{e.preventDefault();e.stopPropagation();useStarted=Date.now();chaseKeys.use=true;chaseKeys.aim=0;if(useBtn.setPointerCapture)useBtn.setPointerCapture(e.pointerId);};const releaseUse=e=>{if(e){e.preventDefault();e.stopPropagation();}if(chaseKeys.use){chaseKeys.use=false;chaseKeys.throw=true;chaseKeys.aim=0;}};useBtn.onpointerup=releaseUse;useBtn.onpointercancel=releaseUse;useBtn.onlostpointercapture=()=>{if(chaseKeys.use)releaseUse();};useBtn.oncontextmenu=e=>e.preventDefault();useBtn.ondragstart=e=>e.preventDefault();chaseLoop=requestAnimationFrame(chaseFrame);}
 function chaseFrame(t){if(!document.querySelector('#chaseCanvas')){stopChase();return;}const me=chaseWorld.players.find(p=>p.id===chaseId)||chaseWorld.players[0];if(chaseMode==='online'&&!chaseHost){if(t-chaseLastSend>70){chaseLastSend=t;chaseChannel.send({type:'broadcast',event:'input',payload:{id:chaseId,input:{...chaseKeys}}});}}else if(!chaseWorld.over)simulateChase(me);drawChase();if(chaseMode==='online'&&chaseHost&&t-chaseLastSend>80){chaseLastSend=t;chaseChannel.send({type:'broadcast',event:'state',payload:chaseWorld});}chaseLoop=requestAnimationFrame(chaseFrame);}
@@ -234,38 +234,37 @@ if(k.skill&&p.skillCd===0){if(p.role==='cat'){p.boost=48;p.skillCd=240;}else{p.b
 if(p.hideUntil>w.tick&&p.role==='mouse')p.hidden=true;
 const speed=(p.role==='cat'?2.25:2.35)*(p.boost>0?(p.role==='cat'?1.55:1.35):1)*(p.role==='cat'&&p.slow>0?.62:1)*(p.stun>0?0:1);if(p.boost>0)p.boost--;if(p.stun>0)p.stun--;if(p.slow>0)p.slow--;
 if(k.left){p.x-=speed;p.dir=-1;}if(k.right){p.x+=speed;p.dir=1;}p.x=Math.max(25,Math.min(w.width-45,p.x));
- // 楼梯实际行走：角色进入楼梯范围后沿斜坡移动，不再直接穿过楼梯掉到楼层底部
- let floorY=w.decks[p.deck||0]||450;
- let onStair=false;
- if(k.down&&p.stairIndex>=0){p.stairDetached=p.stairIndex;p.stairIndex=-1;p.vy=1;}
- for(let si=0;si<w.stairs.length;si++){
-   const st=w.stairs[si],lo=Math.min(st.x1,st.x2),hi=Math.max(st.x1,st.x2);
-   if(p.stairDetached===si){if(p.x<lo-8||p.x>hi+8)p.stairDetached=-1;else continue;}
-   if(p.x<lo||p.x>hi||((p.deck||0)!==st.from&&(p.deck||0)!==st.to))continue;
-   const xa=st.dir>0?st.x1:st.x2,xb=st.dir>0?st.x2:st.x1;
-   const q=Math.max(0,Math.min(1,(p.x-xa)/(xb-xa)));
-   const rampY=w.decks[st.from]+(w.decks[st.to]-w.decks[st.from])*q;
-   if(p.y>=rampY-52&&p.y<=rampY+42){
-     p.y=rampY;p.vy=0;
-     p.deck=Math.abs(rampY-w.decks[st.from])<=Math.abs(rampY-w.decks[st.to])?st.from:st.to;
-     p.stairIndex=si;floorY=rampY;onStair=true;break;
+ // 单房间平台跳跃：地面、洗手池、书架、阳台、橱柜和沙发均可落脚
+ const prevY=p.y,groundY=470;
+ p.dropTimer=Math.max(0,(p.dropTimer||0)-1);
+ if(k.down){p.dropTimer=14;p.vy=Math.max(2,p.vy||0);}
+ if(k.jump&&(p.y>=groundY-2||(p.onPlatform&&p.vy===0))){p.vy=-10.8;p.onPlatform=false;p.dropTimer=0;}
+ p.vy=(p.vy||0)+.48;
+ p.y+=p.vy;
+ p.onPlatform=false;
+ if(p.dropTimer<=0&&p.vy>=0){
+   for(const pl of w.platforms||[]){
+     if(prevY<=pl.y+2&&p.y>=pl.y&&p.x+13>pl.x&&p.x-13<pl.x+pl.w){
+       p.y=pl.y;p.vy=0;p.onPlatform=true;break;
+     }
    }
  }
- if(!onStair){p.stairIndex=-1;if(k.jump&&p.y>=floorY-2){p.vy=-10;p.y=floorY-1;}p.vy=(p.vy||0)+.48;p.y=Math.min(floorY,p.y+p.vy);if(p.y>=floorY){p.y=floorY;p.vy=0;}}
+ if(p.y>=groundY){p.y=groundY;p.vy=0;p.onPlatform=false;}
+ p.deck=p.y<315?2:p.y<415?1:0;
  if(p.id===me.id&&k.jump)chaseKeys.jump=false;
 if(k.pickup){const q=w.tools.find(q=>!q.taken&&(p.deck||0)===(q.deck||0)&&Math.abs(p.x-q.x)<48);if(q){q.taken=true;p.tool++;p.toolType=q.type;w.particles.push({x:q.x,y:q.y-25,life:35,text:'拾到'+q.name});}}
 if(p.role==='cat'&&k.attack&&(p.attackCd||0)<=0){p.attackCd=60;const target=w.players.find(q=>q.role==='mouse'&&q.alive&&!q.hidden&&(q.deck||0)===(p.deck||0)&&Math.abs(q.x-p.x)<68&&((q.x-p.x)*(p.dir||1)>=-12));if(target){target.alive=false;w.particles.push({x:target.x,y:target.y-45,life:38,text:'🐾 猫爪抓捕！'});}else w.particles.push({x:p.x+(p.dir||1)*40,y:p.y-45,life:22,text:'挥空'});}
 if(p.role==='mouse'&&k.use&&p.tool){p.aimAngle=Math.max(-0.9,Math.min(0.9,(p.aimAngle||0)+(k.left?-0.035:k.right?0.035:0)));}
 if(k.throw&&p.tool&&(p.throwCd||0)<=0){p.throwCd=24;const angle=p.aimAngle||0,dir=p.dir||1;w.projectiles=w.projectiles||[];w.projectiles.push({x:p.x+dir*22,y:p.y-28,vx:Math.cos(angle)*dir*7,vy:Math.sin(angle)*7-1.8,deck:p.deck||0,type:p.toolType,owner:p.id,life:100});p.tool=Math.max(0,p.tool-1);if(!p.tool)p.toolType='';p.aimAngle=0;}
-if(k.tool&&p.tool&&(p.toolCd||0)<=0){p.toolCd=18;const hole=w.hole;if(p.role==='mouse'&&hole&&hole.open<15&&(p.deck||0)===0&&Math.abs(p.x-hole.x)<58&&p.toolType==='🔨'){hole.hp++;p.tool=Math.max(0,p.tool-1);if(p.tool===0)p.toolType='';w.particles.push({x:hole.x,y:420,life:24,text:'砸开 '+hole.hp+'/15'});if(hole.hp>=15){hole.open=15;w.particles.push({x:hole.x,y:405,life:55,text:'洞口打开！'});}}else if(p.role==='mouse'&&p.tool){const catNow=w.players.find(q=>q.role==='cat'&&q.alive&&(q.deck||0)===(p.deck||0));if(p.toolType==='🍴'&&catNow&&Math.abs(catNow.x-p.x)<125){catNow.stun=150;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'⚡ 击退'});}else if(p.toolType==='🛏️'&&catNow&&Math.abs(catNow.x-p.x)<240){catNow.slow=210;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'💤 减速'});}else if(p.toolType==='🔨'){const wall=w.walls.find(q=>!q.broken&&Math.abs(p.x-q.x)<65);if(wall){wall.hp+=1;if(wall.hp>=18){wall.broken=true;p.tool--;p.toolType='';w.particles.push({x:wall.x,y:wall.y+wall.h/2,life:35,text:'💥'});}}}}}
+if(k.tool&&p.tool&&(p.toolCd||0)<=0){p.toolCd=18;const hole=w.hole;if(p.role==='mouse'&&hole&&hole.open<15&&(p.deck||0)===0&&Math.abs(p.x-hole.x)<58&&p.toolType==='🔨'){hole.hp++;p.tool=Math.max(0,p.tool-1);if(p.tool===0)p.toolType='';w.particles.push({x:hole.x,y:440,life:24,text:'砸开 '+hole.hp+'/15'});if(hole.hp>=15){hole.open=15;w.particles.push({x:hole.x,y:440,life:55,text:'洞口打开！'});}}else if(p.role==='mouse'&&p.tool){const catNow=w.players.find(q=>q.role==='cat'&&q.alive&&(q.deck||0)===(p.deck||0));if(p.toolType==='🍴'&&catNow&&Math.abs(catNow.x-p.x)<125){catNow.stun=150;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'⚡ 击退'});}else if(p.toolType==='🛏️'&&catNow&&Math.abs(catNow.x-p.x)<240){catNow.slow=210;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'💤 减速'});}else if(p.toolType==='🔨'){const wall=w.walls.find(q=>!q.broken&&Math.abs(p.x-q.x)<65);if(wall){wall.hp+=1;if(wall.hp>=18){wall.broken=true;p.tool--;p.toolType='';w.particles.push({x:wall.x,y:wall.y+wall.h/2,life:35,text:'💥'});}}}}}
 if(p.tool<=0){p.tool=0;p.toolType='';p.aimAngle=0;}else if(!p.toolType){p.tool=0;p.toolType='';}if((p.toolCd||0)>0)p.toolCd--;
 }
-if(w.projectiles){for(const q of w.projectiles){q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life--;const hit=w.players.find(t=>t.alive&&t.id!==q.owner&&(t.deck||0)===q.deck&&Math.abs(t.x-q.x)<22&&Math.abs(t.y-q.y)<42);if(hit){if(q.type==='🍴'){hit.stun=100;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'⚡ 投掷击退'});}else if(q.type==='🛏️'){hit.slow=150;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'💤 投掷减速'});}q.life=0;}if(q.type==='🔨'&&w.hole&&w.hole.open<15&&q.deck===0&&Math.abs(q.x-w.hole.x)<30){w.hole.hp++;q.life=0;w.particles.push({x:w.hole.x,y:420,life:25,text:'砸开 '+w.hole.hp+'/15'});if(w.hole.hp>=15)w.hole.open=15;}}w.projectiles=w.projectiles.filter(q=>q.life>0&&q.x>0&&q.x<w.width);}
+if(w.projectiles){for(const q of w.projectiles){q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life--;const hit=w.players.find(t=>t.alive&&t.id!==q.owner&&(t.deck||0)===q.deck&&Math.abs(t.x-q.x)<22&&Math.abs(t.y-q.y)<42);if(hit){if(q.type==='🍴'){hit.stun=100;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'⚡ 投掷击退'});}else if(q.type==='🛏️'){hit.slow=150;w.particles.push({x:hit.x,y:hit.y-35,life:40,text:'💤 投掷减速'});}q.life=0;}if(q.type==='🔨'&&w.hole&&w.hole.open<15&&q.deck===0&&Math.abs(q.x-w.hole.x)<30){w.hole.hp++;q.life=0;w.particles.push({x:w.hole.x,y:440,life:25,text:'砸开 '+w.hole.hp+'/15'});if(w.hole.hp>=15)w.hole.open=15;}}w.projectiles=w.projectiles.filter(q=>q.life>0&&q.x>0&&q.x<w.width);}
  if((w.toolSpawnClock||0)>0)w.toolSpawnClock--;if(w.toolSpawnClock<=0){spawnChaseTools();w.toolSpawnClock=900;w.particles.push({x:Math.max(100,me.x),y:330,life:45,text:'新道具已刷新！'});}
-if(!w.hole){w.holeSpawnClock--;if(w.holeSpawnClock<=0){w.hole={x:140+Math.floor(Math.random()*(w.width-280)),hp:0,open:0};w.particles.push({x:w.hole.x,y:410,life:55,text:'地面出现神秘洞口！快去寻找'});}}
+if(!w.hole){w.holeSpawnClock--;if(w.holeSpawnClock<=0){w.hole={x:140+Math.floor(Math.random()*(w.width-280)),hp:0,open:0};w.particles.push({x:w.hole.x,y:440,life:55,text:'地面出现神秘洞口！快去寻找'});}}
 const cat=w.players.find(p=>p.role==='cat'&&p.alive);
 // 猫必须主动按攻击键才能抓捕，取消碰撞自动抓捕。
-for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(w.hole&&w.hole.open>=15&&(m.deck||0)===0&&Math.abs(m.x-w.hole.x)<42){m.alive=false;m.escaped=true;w.particles.push({x:w.hole.x,y:405,life:50,text:'🐭 逃进洞里！'});}
+for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(w.hole&&w.hole.open>=15&&(m.deck||0)===0&&Math.abs(m.x-w.hole.x)<42){m.alive=false;m.escaped=true;w.particles.push({x:w.hole.x,y:440,life:50,text:'🐭 逃进洞里！'});}
 w.particles=w.particles.filter(p=>p.life-->0);
 if(me&&chaseKeys){chaseKeys.throw=false;}
 const escaped=w.players.filter(p=>p.escaped).length,alive=w.players.filter(p=>p.role==='mouse'&&p.alive).length;
@@ -273,97 +272,57 @@ if(!w.testRoom){if(escaped>=2)endChase('老鼠胜利！至少两只老鼠逃回�
 }
 function endChase(msg){if(chaseWorld.over)return;chaseWorld.over=true;chaseWorld.result=msg;const e=document.querySelector('#chaseInfo');if(e)e.textContent=msg;const a=document.querySelector('#playArea');if(a){const panel=document.createElement('div');panel.className='chase-result';panel.innerHTML='<div class="chase-result-card"><div style="font-size:58px">'+(msg.includes('老鼠胜利')?'🐭🏆':'🐱🏆')+'</div><h2>'+msg+'</h2><p>本局结束 · '+chaseWorld.players.filter(p=>p.escaped).length+' 只老鼠成功逃脱</p><button class="primary" onclick="chaseMode===\'ai\'?startChaseAI():showChaseLobby()">再玩一次</button><button class="soft" onclick="showChaseLobby()">返回模式选择</button></div>';a.appendChild(panel);}}
 function drawChase(){
-const c=document.querySelector('#chaseCanvas');if(!c||!chaseWorld)return;const x=c.getContext('2d'),w=chaseWorld,t=w.tick,me=w.players.find(p=>p.id===chaseId)||w.players[0],cam=Math.max(0,Math.min(w.width-960,(me?me.x:0)-480));x.clearRect(0,0,960,540);
-const g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,'#7ac9df');g.addColorStop(.62,'#e9e0c6');g.addColorStop(1,'#bd8059');x.fillStyle=g;x.fillRect(0,0,960,540);x.save();x.translate(-cam,0);
-const decks=[{y:170,name:'厨房  /  GALLEY',wall:'#496c7b',floor:'#3d2c2b',accent:'#e6bd80'},{y:310,name:'客厅与餐厅  /  LOUNGE',wall:'#82624f',floor:'#422f30',accent:'#e7c28d'},{y:450,name:'卧室  /  BEDROOM',wall:'#655d79',floor:'#382c3c',accent:'#e8c6a0'}];
-// 背景与三层独立房间剖面
-const bg=x.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#142e45');bg.addColorStop(1,'#42677b');x.fillStyle=bg;x.fillRect(0,0,3400,540);
-for(let n=0;n<36;n++){const sx=(n*173)%2600,sy=18+(n*47)%490;x.fillStyle='#fff4d5';x.globalAlpha=.12+(n%4)*.05;x.beginPath();x.arc(sx,sy,1+(n%3),0,Math.PI*2);x.fill();}x.globalAlpha=1;
-for(let i=0;i<decks.length;i++){const d=decks[i],top=d.y-132;const wall=x.createLinearGradient(0,top,0,d.y);wall.addColorStop(0,d.wall);wall.addColorStop(1,'#d8b997');x.fillStyle=wall;x.fillRect(0,top,2600,132);x.fillStyle='#2c2830';x.fillRect(0,d.y-7,2600,25);x.fillStyle=d.accent;x.fillRect(0,d.y-8,2600,6);x.fillStyle=d.floor;x.fillRect(0,d.y+18,2600,10);for(let xx=0;xx<2600;xx+=72){x.fillStyle='#ffffff12';x.fillRect(xx,top+8,2,112);x.fillStyle='#38272a22';x.fillRect(xx+36,top+8,1,112);}x.fillStyle='#fff0d0';x.font='bold 20px system-ui';x.fillText(d.name,cam+28,top+27);}
-// 舷窗、灯带与房间隔断
-for(const wx of [130,840,1530,2250]){x.fillStyle='#392d35';x.beginPath();x.roundRect(wx,55,110,75,12);x.fill();x.fillStyle='#65b6d0';x.beginPath();x.roundRect(wx+6,61,98,63,8);x.fill();x.strokeStyle='#e8c99a';x.lineWidth=5;x.stroke();x.fillStyle='#ffe5a6';x.globalAlpha=.25;x.beginPath();x.arc(wx+55,93,48,0,Math.PI*2);x.fill();x.globalAlpha=1;}
-for(const xx of [760,1450,2140]){x.fillStyle='#48343a';x.fillRect(xx,38,18,412);x.fillStyle='#bd8c60';x.fillRect(xx-5,38,28,8);x.fillRect(xx-5,442,28,8);}
-// 厨房：橱柜、冰箱、灶台、吊锅
-for(let k=0;k<5;k++){const xx=260+k*74;x.fillStyle=k%2?'#527b7a':'#3e686d';x.beginPath();x.roundRect(xx,90,68,68,6);x.fill();x.strokeStyle='#d9b886';x.lineWidth=3;x.stroke();x.fillStyle='#d6b17b';x.fillRect(xx,88,68,7);x.fillStyle='#f0dfc3';x.beginPath();x.arc(xx+56,124,3,0,Math.PI*2);x.fill();}x.fillStyle='#4b3430';x.fillRect(245,158,410,12);x.fillStyle='#e0bd8c';x.fillRect(245,153,410,6);x.fillStyle='#343b46';x.fillRect(450,125,105,30);for(let k=0;k<3;k++){x.strokeStyle='#c8d4d2';x.lineWidth=3;x.beginPath();x.arc(470+k*30,126,9,Math.PI,0);x.stroke();}
-// 餐厅：长餐桌、餐椅与吊灯
-x.fillStyle='#6b4035';x.fillRect(860,278,310,18);x.fillStyle='#d6a06a';x.fillRect(850,270,330,12);for(const xx of [880,1115]){x.fillStyle='#5b382e';x.fillRect(xx,294,18,18);x.fillStyle='#9b5b49';x.fillRect(xx-5,248,30,43);}x.fillStyle='#f5d99c';x.fillRect(1008,205,4,62);x.fillStyle='#f3ca75';x.beginPath();x.arc(1010,205,17,0,Math.PI*2);x.fill();
-// 客厅沙发、地毯与落地灯
-x.fillStyle='#8d514b';x.beginPath();x.roundRect(1510,266,250,38,18);x.fill();x.fillStyle='#d3a77c';x.beginPath();x.roundRect(1525,254,220,28,12);x.fill();x.fillStyle='#5d8290';x.beginPath();x.roundRect(1534,261,202,28,10);x.fill();x.fillStyle='#c6a16f';x.fillRect(1485,303,310,5);x.fillStyle='#e9ca96';x.fillRect(1820,190,5,118);x.fillStyle='#e8c28a';x.beginPath();x.arc(1822,188,17,Math.PI,Math.PI*2);x.fill();
-// 卧室：床、枕头、床头柜、书架
-x.fillStyle='#4a3948';x.fillRect(2030,397,300,48);x.fillStyle='#b18eaa';x.beginPath();x.roundRect(2040,374,280,58,12);x.fill();x.fillStyle='#f5e6d2';x.beginPath();x.roundRect(2060,379,92,28,10);x.roundRect(2165,379,92,28,10);x.fill();x.fillStyle='#688ca0';x.fillRect(2050,409,260,20);for(const bx of [1950,2370]){x.fillStyle='#65483d';x.fillRect(bx,392,48,54);for(let z=0;z<3;z++){x.fillStyle=['#e3bc83','#8da6a3','#c17c64'][z];x.fillRect(bx+6,398+z*14,36,10);}}
-// 投掷中的道具
-for(const q of (w.projectiles||[])){x.save();x.translate(q.x,q.y);x.rotate(Math.atan2(q.vy,q.vx));x.font='25px system-ui';x.fillText(q.type,-10,8);x.restore();}
-// 随机刷新洞口：未出现时完全隐藏，需找到后用锤子砸满15次
-if(w.hole){x.save();x.translate(w.hole.x,450);x.fillStyle='#4a3428';x.beginPath();x.ellipse(0,0,34,10,0,0,Math.PI*2);x.fill();if(w.hole.open>=15){x.fillStyle='#17131b';x.beginPath();x.ellipse(0,-2,27,8,0,0,Math.PI*2);x.fill();x.fillStyle='#f4d9a2';x.font='bold 12px system-ui';x.fillText('洞口已打开',-37,-22);}else{x.strokeStyle='#c28a54';x.lineWidth=5;x.beginPath();x.ellipse(0,-1,29,9,0,0,Math.PI*2);x.stroke();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('🔨 '+w.hole.hp+'/15',-23,-23);}x.restore();}
-// 厚重楼板与房间前沿
-for(const d of decks){x.fillStyle='#2b222a';x.fillRect(0,d.y,2600,20);x.fillStyle='#d7a875';x.fillRect(0,d.y,2600,5);x.fillStyle='#f6d8a7';x.fillRect(0,d.y+20,2600,4);}
-// 庭院区域：房屋右侧的草坪、篱笆、树木、花坛与小池塘
-x.fillStyle='#7e9d79';x.fillRect(2600,318,800,222);
-const lawn=x.createLinearGradient(0,318,0,540);lawn.addColorStop(0,'#9bc77e');lawn.addColorStop(1,'#5f9b69');x.fillStyle=lawn;x.fillRect(2600,338,800,202);
-x.fillStyle='#e5c99b';x.fillRect(2600,330,800,12);x.fillStyle='#bd9a70';x.fillRect(2600,342,800,5);
-for(let fx=2630;fx<3380;fx+=54){x.fillStyle='#f4dcae';x.fillRect(fx,285,7,70);x.fillStyle='#fff0cc';x.fillRect(fx-3,282,13,9);}
-x.fillStyle='#75503b';x.fillRect(2690,350,34,95);x.fillStyle='#4f8051';x.beginPath();x.arc(2707,324,57,0,Math.PI*2);x.fill();x.fillStyle='#6d9d5e';x.beginPath();x.arc(2678,340,35,0,Math.PI*2);x.arc(2737,343,38,0,Math.PI*2);x.fill();
-for(const bx of [2800,2850,3100,3160,3290]){x.fillStyle='#477c50';x.beginPath();x.arc(bx,440,22,0,Math.PI*2);x.fill();x.fillStyle='#6fa65e';x.beginPath();x.arc(bx-9,430,13,0,Math.PI*2);x.fill();}
-x.fillStyle='#d7b47b';x.beginPath();x.ellipse(2965,478,105,35,0,0,Math.PI*2);x.fill();x.fillStyle='#65b9c4';x.beginPath();x.ellipse(2965,472,88,24,0,0,Math.PI*2);x.fill();x.fillStyle='#d7f1df';x.beginPath();x.ellipse(2935,466,23,5,-.2,0,Math.PI*2);x.fill();
-for(let i=0;i<18;i++){const fx=2770+(i*83)%580,fy=365+(i*37)%145;x.fillStyle=['#f5d17a','#e98e87','#f7e8c2'][i%3];x.beginPath();x.arc(fx,fy,4,0,Math.PI*2);x.fill();}
-x.fillStyle='#f4e5c9';x.font='bold 22px system-ui';x.fillText('庭院  /  GARDEN',2660,375);
-x.fillStyle='#704b3a';x.fillRect(3330,410,12,60);x.fillStyle='#d7aa70';x.beginPath();x.roundRect(3302,390,68,38,10);x.fill();x.fillStyle='#fff0d0';x.font='bold 13px system-ui';x.fillText('鼠洞',3316,414);
-// 可走的长阶梯：交替方向的折返梯，包含平台、踏步与扶手
-for(const st of w.stairs){const y0=w.decks[st.from],y1=w.decks[st.to],x0=st.x1,x1=st.x2,dir=st.dir;const xa=dir>0?x0:x1,xb=dir>0?x1:x0,ym=(y0+y1)/2,xm=(xa+xb)/2;const segments=[{a:xa,b:xm,ya:y0,yb:ym},{a:xm,b:xb,ya:ym,yb:y1}];
-// 宽大的实体折返楼梯：厚重梯梁、独立踏步、立板与宽平台
-for(const seg of segments){const count=10,dx=(seg.b-seg.a)/count,dy=(seg.yb-seg.ya)/count;x.fillStyle='#30252a';x.beginPath();x.moveTo(seg.a,seg.ya-5);x.lineTo(seg.b,seg.yb-5);x.lineTo(seg.b,seg.yb+22);x.lineTo(seg.a,seg.ya+22);x.closePath();x.fill();for(let n=0;n<count;n++){const q=n/count,xx=seg.a+(seg.b-seg.a)*q,yy=seg.ya+(seg.yb-seg.ya)*q,ww=Math.abs(dx)+3,hh= Math.max(9,Math.abs(dy)+5);x.fillStyle='#70432f';x.fillRect(Math.min(xx,xx+dx)-1,Math.min(yy,yy+dy)-2,ww,hh+18);x.fillStyle='#c58b58';x.fillRect(Math.min(xx,xx+dx)-2,Math.min(yy,yy+dy)-5,ww+2,9);x.fillStyle='#e5b77b';x.fillRect(Math.min(xx,xx+dx),Math.min(yy,yy+dy)-5,ww,4);x.strokeStyle='#51352b';x.lineWidth=2;x.strokeRect(Math.min(xx,xx+dx)-1,Math.min(yy,yy+dy)-2,ww,hh+18);}
-// 两侧实体扶手与立柱
-for(const side of [-1,1]){x.strokeStyle='#3c2926';x.lineWidth=10;x.beginPath();x.moveTo(seg.a,seg.ya-28+side*5);x.lineTo(seg.b,seg.yb-28+side*5);x.stroke();x.strokeStyle='#d9a66c';x.lineWidth=5;x.beginPath();x.moveTo(seg.a,seg.ya-31+side*5);x.lineTo(seg.b,seg.yb-31+side*5);x.stroke();for(let n=0;n<=5;n++){const q=n/5,xx=seg.a+(seg.b-seg.a)*q,yy=seg.ya+(seg.yb-seg.ya)*q;x.fillStyle='#9b6845';x.fillRect(xx-4,yy-29+side*5,8,28);}}}
-// 加宽转角休息平台与楼层入口踏台
-for(const [px,py] of [[xa,y0],[xm,ym],[xb,y1]]){x.fillStyle='#382722';x.fillRect(px-48,py-7,96,30);x.fillStyle='#d19a62';x.fillRect(px-48,py-10,96,8);x.fillStyle='#edc58b';x.fillRect(px-45,py-10,90,3);}
-}
-// 道具装饰性环境物件
-for(const xx of [690,1320,1900]){x.fillStyle='#d9b27d';x.beginPath();x.ellipse(xx, w.decks[1]-16, 18,7,0,0,Math.PI*2);x.fill();}
-for(const q of w.walls)if(!q.broken){x.fillStyle='#a95e43';x.fillRect(q.x,q.y,q.w,q.h);for(let yy=q.y;yy<q.y+q.h;yy+=24){x.fillStyle='#e49a70';x.fillRect(q.x+3,yy,28,5);}}
-for(const q of w.tools)if(!q.taken){x.save();x.translate(q.x,q.y+Math.sin(t/9+q.x)*5);x.font='34px system-ui';x.textAlign='center';x.fillText(q.type,0,0);x.fillStyle='#594333';x.font='12px system-ui';x.fillText(q.name,0,18);x.restore();}
-for(const p of w.players){if(!p.alive)continue;
-const moving=!!(p.input&&(p.input.left||p.input.right))||(p.id===chaseId&&(chaseKeys.left||chaseKeys.right))||(chaseMode==='ai'&&p.ai);
-const runPhase=t*.34+(p.x*.02),swing=moving?Math.sin(runPhase)*8:Math.sin(t*.07+p.x)*1.5;
-x.save();x.translate(p.x,p.y);x.scale(p.dir===-1?-1:1,1);x.globalAlpha=p.hidden?.4:1;
-const jumping=p.y<385,bodyBob=jumping?-3:Math.abs(Math.sin(runPhase))*(moving?3:1);
-x.translate(0,bodyBob);
-// soft character shadow
+const c=document.querySelector('#chaseCanvas');if(!c||!chaseWorld)return;
+const x=c.getContext('2d'),w=chaseWorld,t=w.tick,me=w.players.find(p=>p.id===chaseId)||w.players[0],cam=Math.max(0,Math.min(w.width-960,(me?me.x:0)-480));
+x.clearRect(0,0,960,540);x.save();x.translate(-cam,0);
+// 一个大房间：固定墙体、窗户和木地板
+const wall=x.createLinearGradient(0,0,0,470);wall.addColorStop(0,'#9bc9d4');wall.addColorStop(.55,'#ead9bd');wall.addColorStop(1,'#d5b58f');x.fillStyle=wall;x.fillRect(0,0,w.width,470);
+x.fillStyle='#68483a';x.fillRect(0,0,w.width,22);x.fillRect(0,0,18,470);x.fillRect(w.width-18,0,18,470);
+for(let xx=0;xx<w.width;xx+=180){x.fillStyle='#fff4d5';x.globalAlpha=.18;x.fillRect(xx+18,30,2,420);x.globalAlpha=1;}
+for(const wx of [90,760,1460]){x.fillStyle='#62483e';x.beginPath();x.roundRect(wx,55,190,145,12);x.fill();x.fillStyle='#9fe0eb';x.beginPath();x.roundRect(wx+8,63,174,129,8);x.fill();x.fillStyle='#d5f5ed';x.fillRect(wx+91,63,5,129);x.fillRect(wx+8,126,174,5);x.fillStyle='#f8d88c';x.globalAlpha=.28;x.beginPath();x.arc(wx+140,100,35,0,Math.PI*2);x.fill();x.globalAlpha=1;}
+// 阳台门与阳台栏杆（阳台平台本身可站立）
+x.fillStyle='#6d493a';x.fillRect(850,42,300,10);x.fillStyle='#b5e3e5';x.fillRect(865,50,270,155);x.strokeStyle='#f4e1bd';x.lineWidth=8;x.strokeRect(865,50,270,155);x.fillStyle='#7c9e78';x.fillRect(850,210,300,90);x.fillStyle='#d5b17c';x.fillRect(850,210,300,10);for(let xx=865;xx<1145;xx+=28){x.fillStyle='#f0d8ad';x.fillRect(xx,220,5,68);}x.fillStyle='#6a4839';x.fillRect(850,292,300,8);
+// 墙面装饰、挂钟和画框
+x.fillStyle='#6c5143';x.beginPath();x.arc(620,105,32,0,Math.PI*2);x.fill();x.fillStyle='#f6e5c7';x.beginPath();x.arc(620,105,26,0,Math.PI*2);x.fill();x.strokeStyle='#76523d';x.lineWidth=3;x.beginPath();x.moveTo(620,105);x.lineTo(620,86);x.moveTo(620,105);x.lineTo(635,112);x.stroke();
+for(const xx of [390,1260]){x.fillStyle='#6e4a39';x.fillRect(xx,75,92,70);x.fillStyle=xx===390?'#b5d4b4':'#d8a9a0';x.fillRect(xx+7,82,78,56);}
+// 地面
+x.fillStyle='#684534';x.fillRect(0,470,w.width,70);x.fillStyle='#c58b59';x.fillRect(0,470,w.width,9);for(let xx=0;xx<w.width;xx+=92){x.strokeStyle='#3e2c29';x.globalAlpha=.22;x.beginPath();x.moveTo(xx,480);x.lineTo(xx,540);x.stroke();x.globalAlpha=1;x.fillStyle='#d8aa76';x.fillRect(xx+8,501,36,2);}
+// 厨房洗手池：台面与水槽顶可站立
+x.fillStyle='#557d7b';x.fillRect(145,405,270,65);x.fillStyle='#e3c49a';x.fillRect(135,395,290,13);x.fillStyle='#b9d4d0';x.beginPath();x.roundRect(205,398,120,34,12);x.fill();x.fillStyle='#6e9fa4';x.beginPath();x.roundRect(216,403,98,22,9);x.fill();x.strokeStyle='#dce8df';x.lineWidth=5;x.beginPath();x.arc(267,390,14,Math.PI,0);x.lineTo(281,399);x.stroke();x.fillStyle='#f1d9b3';x.fillRect(145,445,270,8);
+// 书架主体与书本；顶部平台与层板
+x.fillStyle='#754a35';x.fillRect(485,270,290,200);x.fillStyle='#c28a56';x.fillRect(477,265,306,12);for(let yy=315;yy<455;yy+=48){x.fillStyle='#d6a36b';x.fillRect(495,yy,270,7);for(let k=0;k<10;k++){const bx=500+k*26;x.fillStyle=['#c66e59','#e3c77f','#6f9b91','#7d83ad'][k%4];x.fillRect(bx,yy-34+(k%3)*3,17,31-(k%3)*3);x.fillStyle='#fff0d0';x.fillRect(bx+4,yy-27+(k%3)*3,2,15);}}
+x.fillStyle='#d9a36b';x.fillRect(500,365,260,8);
+// 阳台内侧可落脚平台、花盆
+x.fillStyle='#76503c';x.fillRect(850,292,300,18);x.fillStyle='#d7a36c';x.fillRect(850,288,300,7);for(const bx of [900,1080]){x.fillStyle='#b76f4d';x.fillRect(bx,270,30,20);x.fillStyle='#4d8a5b';x.beginPath();x.arc(bx+15,262,17,0,Math.PI*2);x.fill();}
+// 橱柜、冰箱和台面
+x.fillStyle='#477579';x.fillRect(1240,370,285,100);x.fillStyle='#d7b17c';x.fillRect(1232,360,300,14);for(let xx=1250;xx<1520;xx+=68){x.strokeStyle='#d6bc92';x.lineWidth=3;x.strokeRect(xx,385,58,72);x.fillStyle='#e9d9b9';x.beginPath();x.arc(xx+49,420,3,0,Math.PI*2);x.fill();}x.fillStyle='#b7d1d1';x.fillRect(1280,332,80,27);x.fillStyle='#668c91';x.fillRect(1290,337,60,17);
+// 沙发背与矮柜平台
+x.fillStyle='#8b514d';x.beginPath();x.roundRect(1530,395,200,75,18);x.fill();x.fillStyle='#d6a57e';x.beginPath();x.roundRect(1540,382,180,30,14);x.fill();x.fillStyle='#e5c7a2';x.fillRect(1540,462,180,8);
+// 装饰：地毯、落地灯、盆栽
+x.fillStyle='#b96e5b';x.beginPath();x.ellipse(980,452,190,18,0,0,Math.PI*2);x.fill();x.fillStyle='#e7c88e';x.fillRect(1770,300,7,170);x.fillStyle='#f2d18b';x.beginPath();x.moveTo(1742,302);x.lineTo(1805,302);x.lineTo(1792,270);x.lineTo(1755,270);x.closePath();x.fill();
+for(const bx of [60,1810]){x.fillStyle='#ad7952';x.fillRect(bx,430,34,40);x.fillStyle='#57905d';x.beginPath();x.arc(bx+17,415,25,0,Math.PI*2);x.fill();}
+// 可破坏障碍
+for(const q of w.walls||[])if(!q.broken){x.fillStyle='#a95e43';x.fillRect(q.x,q.y,q.w,q.h);for(let yy=q.y;yy<q.y+q.h;yy+=20){x.fillStyle='#e49a70';x.fillRect(q.x+3,yy,30,5);}}
+// 逃生洞：在房间地板随机出现
+if(w.hole){x.fillStyle='#3d2927';x.beginPath();x.ellipse(w.hole.x,470,36,11,0,0,Math.PI*2);x.fill();if(w.hole.open>=15){x.fillStyle='#17131b';x.beginPath();x.ellipse(w.hole.x,468,28,8,0,0,Math.PI*2);x.fill();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('洞口已打开',w.hole.x-36,442);}else{x.strokeStyle='#c28a54';x.lineWidth=5;x.beginPath();x.ellipse(w.hole.x,469,30,9,0,0,Math.PI*2);x.stroke();x.fillStyle='#fff0d0';x.font='bold 12px system-ui';x.fillText('🔨 '+w.hole.hp+'/15',w.hole.x-22,442);}}
+// 平台碰撞面高亮描边，强化可站立感
+for(const pl of w.platforms||[]){x.fillStyle='#3d2b29';x.fillRect(pl.x,pl.y,pl.w,470-pl.y);x.fillStyle=pl.type==='balcony'?'#d6b17c':'#b98455';x.fillRect(pl.x-5,pl.y-7,pl.w+10,10);x.fillStyle='#f2d7a9';x.fillRect(pl.x-3,pl.y-7,pl.w+6,3);}
+// 道具与投掷物
+for(const q of w.tools||[])if(!q.taken){x.save();x.translate(q.x,q.y+Math.sin(t/9+q.x)*5);x.font='32px system-ui';x.textAlign='center';x.fillText(q.type,0,0);x.fillStyle='#594333';x.font='12px system-ui';x.fillText(q.name,0,17);x.restore();}
+for(const q of w.projectiles||[]){x.save();x.translate(q.x,q.y);x.rotate(Math.atan2(q.vy,q.vx));x.font='25px system-ui';x.fillText(q.type,-10,8);x.restore();}
+// 角色
+for(const p of w.players){if(!p.alive)continue;const moving=!!(p.input&&(p.input.left||p.input.right))||(p.id===chaseId&&(chaseKeys.left||chaseKeys.right))||(chaseMode==='ai'&&p.ai),phase=t*.34+p.x*.02,swing=moving?Math.sin(phase)*8:Math.sin(t*.07+p.x)*1.5;x.save();x.translate(p.x,p.y);x.scale(p.dir===-1?-1:1,1);x.globalAlpha=p.hidden?.4:1;
 x.globalAlpha*=.22;x.fillStyle='#382b2a';x.beginPath();x.ellipse(0,2,22,5,0,0,Math.PI*2);x.fill();x.globalAlpha=p.hidden?.4:1;
-// tail
-x.strokeStyle=p.role==='cat'?'#788797':'#a66b48';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-13,-20);x.quadraticCurveTo(-31,-35+Math.sin(runPhase)*5,-28,-49+Math.sin(runPhase*1.4)*4);x.stroke();
-// legs and shoes
-x.strokeStyle=p.role==='cat'?'#687789':'#915b3c';x.lineWidth=7;x.lineCap='round';
-x.beginPath();x.moveTo(-7,-8);x.lineTo(-9+swing,-1);x.moveTo(7,-8);x.lineTo(9-swing,-1);x.stroke();
-x.fillStyle='#594333';x.beginPath();x.ellipse(-10+swing,-1,8,4,0,0,Math.PI*2);x.ellipse(10-swing,-1,8,4,0,0,Math.PI*2);x.fill();
-// body
-if(p.role==='cat'){
-x.fillStyle='#8796a6';x.beginPath();x.ellipse(0,-22,21,27,jumping?-.12:0,0,Math.PI*2);x.fill();
-x.fillStyle='#aeb9c3';x.beginPath();x.ellipse(0,-13,14,12,0,0,Math.PI*2);x.fill();
-x.fillStyle='#8796a6';x.beginPath();x.moveTo(-16,-40);x.lineTo(-22,-63);x.lineTo(-4,-49);x.moveTo(16,-40);x.lineTo(22,-63);x.lineTo(4,-49);x.closePath();x.fill();
-x.fillStyle='#e7a0a5';x.beginPath();x.moveTo(-15,-43);x.lineTo(-18,-56);x.lineTo(-7,-48);x.moveTo(15,-43);x.lineTo(18,-56);x.lineTo(7,-48);x.fill();
-x.fillStyle='#f3d6c7';x.beginPath();x.ellipse(0,-13,15,10,0,0,Math.PI*2);x.fill();
-x.fillStyle='#fff';x.beginPath();x.ellipse(-7,-31,6,8,0,0,Math.PI*2);x.ellipse(7,-31,6,8,0,0,Math.PI*2);x.fill();
-x.fillStyle='#25252a';x.beginPath();x.arc(-6,-30,2.8,0,Math.PI*2);x.arc(8,-30,2.8,0,Math.PI*2);x.fill();
-x.fillStyle='#e98c9a';x.beginPath();x.arc(0,-19,4,0,Math.PI*2);x.fill();
-}else{
-x.fillStyle='#b77a50';x.beginPath();x.ellipse(0,-20,15,22,0,0,Math.PI*2);x.fill();
-x.fillStyle='#d9a17a';x.beginPath();x.arc(-10,-40,9,0,Math.PI*2);x.arc(10,-40,9,0,Math.PI*2);x.fill();
-x.fillStyle='#f2c4b0';x.beginPath();x.arc(-10,-40,5,0,Math.PI*2);x.arc(10,-40,5,0,Math.PI*2);x.fill();
-x.fillStyle='#fff';x.beginPath();x.arc(5,-27,5,0,Math.PI*2);x.fill();x.fillStyle='#24242a';x.beginPath();x.arc(6,-27,2,0,Math.PI*2);x.fill();
-x.fillStyle='#f2c4b0';x.beginPath();x.ellipse(7,-17,9,6,0,0,Math.PI*2);x.fill();
-}
-// arms swing while running
-x.strokeStyle=p.role==='cat'?'#8796a6':'#b77a50';x.lineWidth=7;x.beginPath();x.moveTo(-13,-29);x.lineTo(-20-swing*.45,-17);x.moveTo(13,-29);x.lineTo(20+swing*.45,-18);x.stroke();
-// whiskers
-x.strokeStyle='#fff0df';x.lineWidth=1.5;x.beginPath();x.moveTo(7,-18);x.lineTo(22,-22);x.moveTo(8,-15);x.lineTo(23,-13);x.stroke();
-if(p.tool>0&&p.toolType){x.font='20px system-ui';x.textAlign='center';x.fillText(p.toolType,25,-48);}
-if(p.stun>0||p.slow>0){x.font='19px system-ui';x.textAlign='center';x.fillText(p.stun>0?'⚡':'💤',0,-72);}
-if(p.id===chaseId||(chaseMode==='ai'&&p===w.players[0])){x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,-25,34,0,Math.PI*2);x.stroke();}
-x.restore();
-}
-for(const p of w.particles){x.globalAlpha=Math.max(0,p.life/45);x.font='25px system-ui';x.fillText(p.text,p.x,p.y-(45-p.life)*.6);}x.globalAlpha=1;x.restore();
-x.textAlign='left';x.fillStyle='#26384a';x.font='bold 16px system-ui';x.fillText('已逃脱 '+w.players.filter(p=>p.escaped).length+' / 4',18,28);x.fillText('封锁 '+w.walls.filter(q=>!q.broken).length+' 处',18,50);
-const i=document.querySelector('#chaseInfo');if(i&&!w.over)i.textContent='🍴 餐叉可击退猫 · 🛏️ 枕头可减速猫 · 🔨 破墙';const cl=document.querySelector('#chaseClock');if(cl)cl.textContent=String(Math.floor(w.time/60)).padStart(2,'0')+':'+String(w.time%60).padStart(2,'0');
+x.strokeStyle=p.role==='cat'?'#788797':'#a66b48';x.lineWidth=6;x.beginPath();x.moveTo(-13,-20);x.quadraticCurveTo(-31,-35+Math.sin(phase)*5,-28,-49+Math.sin(phase*1.4)*4);x.stroke();
+x.strokeStyle=p.role==='cat'?'#687789':'#915b3c';x.lineWidth=7;x.beginPath();x.moveTo(-7,-8);x.lineTo(-9+swing,-1);x.moveTo(7,-8);x.lineTo(9-swing,-1);x.stroke();x.fillStyle='#594333';x.beginPath();x.ellipse(-10+swing,-1,8,4,0,0,Math.PI*2);x.ellipse(10-swing,-1,8,4,0,0,Math.PI*2);x.fill();
+if(p.role==='cat'){x.fillStyle='#8796a6';x.beginPath();x.ellipse(0,-22,21,27,0,0,Math.PI*2);x.fill();x.fillStyle='#aeb9c3';x.beginPath();x.ellipse(0,-13,14,12,0,0,Math.PI*2);x.fill();x.fillStyle='#8796a6';x.beginPath();x.moveTo(-16,-40);x.lineTo(-22,-63);x.lineTo(-4,-49);x.moveTo(16,-40);x.lineTo(22,-63);x.lineTo(4,-49);x.closePath();x.fill();x.fillStyle='#e7a0a5';x.beginPath();x.arc(-12,-48,5,0,Math.PI*2);x.arc(12,-48,5,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(-7,-31,6,8,0,0,Math.PI*2);x.ellipse(7,-31,6,8,0,0,Math.PI*2);x.fill();x.fillStyle='#25252a';x.beginPath();x.arc(-6,-30,2.8,0,Math.PI*2);x.arc(8,-30,2.8,0,Math.PI*2);x.fill();x.fillStyle='#e98c9a';x.beginPath();x.arc(0,-19,4,0,Math.PI*2);x.fill();}
+else{x.fillStyle='#b77a50';x.beginPath();x.ellipse(0,-20,15,22,0,0,Math.PI*2);x.fill();x.fillStyle='#d9a17a';x.beginPath();x.arc(-10,-40,9,0,Math.PI*2);x.arc(10,-40,9,0,Math.PI*2);x.fill();x.fillStyle='#f2c4b0';x.beginPath();x.arc(-10,-40,5,0,Math.PI*2);x.arc(10,-40,5,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(5,-27,5,0,Math.PI*2);x.fill();x.fillStyle='#24242a';x.beginPath();x.arc(6,-27,2,0,Math.PI*2);x.fill();x.fillStyle='#f2c4b0';x.beginPath();x.ellipse(7,-17,9,6,0,0,Math.PI*2);x.fill();}
+x.strokeStyle=p.role==='cat'?'#8796a6':'#b77a50';x.lineWidth=7;x.beginPath();x.moveTo(-13,-29);x.lineTo(-20-swing*.45,-17);x.moveTo(13,-29);x.lineTo(20+swing*.45,-18);x.stroke();x.strokeStyle='#fff0df';x.lineWidth=1.5;x.beginPath();x.moveTo(7,-18);x.lineTo(22,-22);x.moveTo(8,-15);x.lineTo(23,-13);x.stroke();
+if(p.tool>0&&p.toolType){x.font='20px system-ui';x.textAlign='center';x.fillText(p.toolType,25,-48);}if(p.stun>0||p.slow>0){x.font='19px system-ui';x.textAlign='center';x.fillText(p.stun>0?'⚡':'💤',0,-72);}if(p.id===chaseId||(chaseMode==='ai'&&p===w.players[0])){x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,-25,34,0,Math.PI*2);x.stroke();}x.restore();}
+for(const p of w.particles){x.globalAlpha=Math.max(0,p.life/45);x.font='22px system-ui';x.fillText(p.text,p.x,p.y-(45-p.life)*.6);}x.globalAlpha=1;x.restore();
+x.fillStyle='#10243dcc';x.fillRect(12,60,210,27);x.fillStyle='#fff';x.font='bold 14px system-ui';x.fillText('大房间 · 书架 / 阳台 / 洗手池',22,79);
+x.fillStyle='#26384a';x.font='bold 15px system-ui';x.fillText('已逃脱 '+w.players.filter(p=>p.escaped).length+' / 4',18,28);x.fillText('封锁 '+w.walls.filter(q=>!q.broken).length+' 处',18,50);
+const i=document.querySelector('#chaseInfo');if(i&&!w.over)i.textContent='跳上书架、阳台和洗手池，利用高低差躲避追捕';const cl=document.querySelector('#chaseClock');if(cl)cl.textContent=String(Math.floor(w.time/60)).padStart(2,'0')+':'+String(w.time%60).padStart(2,'0');
 }
 function startClock(fn){clearInterval(timer);timer=setInterval(fn,1000)}
 async function toggleAdventureFullscreen(){const target=document.querySelector('#modal .dialog');try{if(document.fullscreenElement){await document.exitFullscreen();}else if(target.requestFullscreen){await target.requestFullscreen();}else if(target.webkitRequestFullscreen){target.webkitRequestFullscreen();}else{alert('当前浏览器暂不支持网页全屏，请使用浏览器的全屏/添加到主屏幕功能。');}}catch(e){alert('无法进入全屏，请尝试横屏并使用浏览器菜单。');}}
