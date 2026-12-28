@@ -103,7 +103,7 @@ footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-heigh
 /* harden iOS Safari game pad against text selection/callout */
 #modal.chase-mode .chase-controls,#modal.chase-mode .chase-controls *{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important; }
 #modal.chase-mode .chase-controls button{touch-action: none!important;appearance:none;-webkit-appearance:none;}
-#modal.chase-mode .play-area{overscroll-behavior:none;}
+#modal.chase-mode .play-area{overscroll-behavior:none;}#modal.chase-mode .play-area,#modal.chase-mode #chaseCanvas{touch-action:pan-x pan-y;}#modal.chase-mode .chase-controls button{touch-action:none!important;}#modal.chase-mode{overscroll-behavior:none;}
 </style>
 </head>
 <body>
