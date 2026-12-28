@@ -219,15 +219,15 @@ if(chaseMode==='ai'&&p.ai){const target=p.role==='cat'?w.players.find(q=>q.role=
 p.skillCd=Math.max(0,(p.skillCd||0)-1);p.hidden=false;
 if(k.skill&&p.skillCd===0){if(p.role==='cat'){p.boost=48;p.skillCd=240;}else{p.boost=34;p.skillCd=210;const h=w.hides.find(h=>Math.abs(p.x-(h.x+h.w/2))<h.w/2+5);if(h){p.hidden=true;p.hideUntil=w.tick+90;}}}
 if(p.hideUntil>w.tick&&p.role==='mouse')p.hidden=true;
-const speed=(p.role==='cat'?2.55:2.15)*(p.boost>0?1.85:1);if(p.boost>0)p.boost--;
+const speed=(p.role==='cat'?2.55:2.15)*(p.boost>0?1.65:1)*(p.role==='cat'&&p.slow>0?.55:1)*(p.stun>0?0:1);if(p.boost>0)p.boost--;if(p.stun>0)p.stun--;if(p.slow>0)p.slow--;
 if(k.left){p.x-=speed;p.dir=-1;}if(k.right){p.x+=speed;p.dir=1;}p.x=Math.max(25,Math.min(w.width-45,p.x));
 if(k.jump&&p.y>=389){p.vy=-11;p.y=389;}p.vy=(p.vy||0)+.48;p.y=Math.min(390,p.y+p.vy);if(p.y>=390){p.y=390;p.vy=0;}if(p.id===me.id&&k.jump)chaseKeys.jump=false;
-for(const q of w.tools)if(!q.taken&&p.role==='mouse'&&Math.abs(p.x-q.x)<28){q.taken=true;p.tool++;}
-if(k.tool&&p.role==='mouse'&&p.tool){const wall=w.walls.find(q=>!q.broken&&Math.abs(p.x-q.x)<65);if(wall){wall.hp+=1;if(wall.hp>=18){wall.broken=true;p.tool--;w.particles.push({x:wall.x,y:wall.y+wall.h/2,life:35,text:'💥'});}}}
+for(const q of w.tools)if(!q.taken&&p.role==='mouse'&&Math.abs(p.x-q.x)<34){q.taken=true;p.tool++;p.toolType=q.type;w.particles.push({x:q.x,y:350,life:35,text:'拾到'+q.name});}
+if(k.tool&&p.role==='mouse'&&p.tool){const catNow=w.players.find(q=>q.role==='cat'&&q.alive);if(p.toolType==='🍴'&&catNow&&Math.abs(catNow.x-p.x)<125){catNow.stun=150;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'⚡ 击退'});}else if(p.toolType==='🛏️'&&catNow&&Math.abs(catNow.x-p.x)<240){catNow.slow=210;p.tool=0;p.toolType='';w.particles.push({x:catNow.x,y:catNow.y-55,life:45,text:'💤 减速'});}else if(p.toolType==='🔨'){const wall=w.walls.find(q=>!q.broken&&Math.abs(p.x-q.x)<65);if(wall){wall.hp+=1;if(wall.hp>=18){wall.broken=true;p.tool--;p.toolType='';w.particles.push({x:wall.x,y:wall.y+wall.h/2,life:35,text:'💥'});}}}}
 }
 const cat=w.players.find(p=>p.role==='cat'&&p.alive);
-if(cat)for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive&&!p.hidden))if(Math.hypot(cat.x-m.x,cat.y-m.y)<34){m.alive=false;w.particles.push({x:m.x,y:m.y-25,life:45,text:'💫'});}
-for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(m.x>w.width-110&&w.walls.every(q=>q.broken)){m.alive=false;m.escaped=true;w.particles.push({x:890,y:380,life:50,text:'✨'});}
+if(cat&&cat.stun<=0)for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive&&!p.hidden))if(Math.hypot(cat.x-m.x,cat.y-m.y)<34){m.alive=false;w.particles.push({x:m.x,y:m.y-25,life:45,text:'💫'});}
+for(const m of w.players.filter(p=>p.role==='mouse'&&p.alive))if(m.x>w.width-110&&w.walls.every(q=>q.broken)){m.alive=false;m.escaped=true;w.particles.push({x:w.width-65,y:380,life:50,text:'✨'});}
 w.particles=w.particles.filter(p=>p.life-->0);
 const escaped=w.players.filter(p=>p.escaped).length,alive=w.players.filter(p=>p.role==='mouse'&&p.alive).length;
 if(escaped>=2)endChase('老鼠胜利！至少两只老鼠逃回洞中！');else if(!alive)endChase('猫方胜利！抓住全部老鼠！');
