@@ -241,9 +241,8 @@ if(k.left){p.x-=speed;p.dir=-1;}if(k.right){p.x+=speed;p.dir=1;}p.x=Math.max(25,
  if(k.jump&&(p.y>=groundY-2||(p.onPlatform&&p.vy===0))){p.vy=-10.8;p.onPlatform=false;p.dropTimer=0;}
  p.vy=(p.vy||0)+.48;p.y+=p.vy;p.onPlatform=false;
  if(p.dropTimer<=0&&p.vy>=0){
-   let onRamp=false;
-   for(const st of w.stairs){const lo=Math.min(st.x1,st.x2),hi=Math.max(st.x1,st.x2);if(p.x>=lo&&p.x<=hi){const q=(p.x-lo)/(hi-lo),y1=w.decks[st.from],y2=w.decks[st.to],rampY=y1+(y2-y1)*q;if(prevY<=Math.max(y1,y2)+12&&p.y>=Math.min(y1,y2)-2){p.y=rampY;p.vy=0;p.onPlatform=true;onRamp=true;}break;}}
-   if(!onRamp){for(const pl of w.platforms||[]){if(prevY<=pl.y+2&&p.y>=pl.y&&p.x+13>pl.x&&p.x-13<pl.x+pl.w){p.y=pl.y;p.vy=0;p.onPlatform=true;break;}}}
+   // 楼梯只作为场景通道显示，不再自动吸附或强制改变角色高度。
+   for(const pl of w.platforms||[]){if(prevY<=pl.y+2&&p.y>=pl.y&&p.x+13>pl.x&&p.x-13<pl.x+pl.w){p.y=pl.y;p.vy=0;p.onPlatform=true;break;}}
  }
  if(p.y>=groundY){p.y=groundY;p.vy=0;p.onPlatform=false;}
  p.deck=p.y<145?2:p.y<340?1:0;
