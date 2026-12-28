@@ -33,10 +33,10 @@ footer{text-align:center;color:#9b896f;font-size:11px;margin-top:32px;line-heigh
 <div class="char" data-name="斯派克" onclick="choose(this)"><div class="avatar">🐶</div><b>斯派克</b><small>力量担当</small></div>
 <div class="char" data-name="小鸭子" onclick="choose(this)"><div class="avatar">🐤</div><b>小鸭子</b><small>派对气氛组</small></div>
 </div></section>
-<section class="section" id="games"><div class="section-head"><div><h2>🕹️ 小游戏大厅</h2><div class="sub">现在就能玩的轻量小游戏</div></div><span class="pill">4 款试玩</span></div>
+<section class="section" id="games"><div class="section-head"><div><h2>🕹️ 小游戏大厅</h2><div class="sub">现在就能玩的轻量小游戏</div></div><span class="pill">5 款游戏</span></div>
 <div class="games">
 <article class="game"><div class="emoji">🧀</div><h3>奶酪快手</h3><p>奶酪出现时快速点击，30 秒内收集最多奶酪！</p><button onclick="openGame('cheese')">开始挑战 →</button></article>
-<article class="game"><div class="emoji">🧱</div><h3>躲避大扫除</h3><p>左右移动躲开飞来的杂物，坚持更久！</p><button onclick="openGame('dodge')">开始挑战 →</button></article>
+<article class="game"><div class="emoji">🏃</div><h3>奶酪大冒险</h3><p>横版闯关：移动、跳跃、躲陷阱，和朋友比谁先收集奶酪！</p><button onclick="openGame('adventure')">进入冒险 →</button></article><article class="game"><div class="emoji">🧱</div><h3>躲避大扫除</h3><p>左右移动躲开飞来的杂物，坚持更久！</p><button onclick="openGame('dodge')">开始挑战 →</button></article>
 <article class="game"><div class="emoji">🧠</div><h3>记忆配对</h3><p>翻开卡片，找出相同图案，考验你的记忆力。</p><button onclick="openGame('memory')">开始挑战 →</button></article>
 <article class="game"><div class="emoji">🏁</div><h3>疯狂点点赛</h3><p>10 秒连续点击，看看谁能跑得更快！</p><button onclick="openGame('race')">开始挑战 →</button></article>
 </div></section>
@@ -56,17 +56,50 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const playerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
 let roomChannel=null,currentRoom='',selected='汤姆',timer=null,score=0,seconds=0,gameType='';
 let mpScores={},mpActive=false,mpSeconds=30,mpTimer=null,mpSpawnTimer=null,mpTarget='🧀',mpCombo=0,mpHost=false;
+let advLoop=null,advMe={x:55,y:210,vy:0,score:0},advOther=null,advKeys={};
 
 function choose(el){document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=el.dataset.name;document.querySelector('#chosen').textContent='当前：'+selected}
 function openGame(type){clearInterval(timer);gameType=type;score=0;const modal=document.querySelector('#modal'),area=document.querySelector('#playArea');modal.classList.add('show');
-const titles={cheese:'奶酪快手',dodge:'躲避大扫除',memory:'记忆配对',race:'疯狂点点赛'};document.querySelector('#gameTitle').textContent=titles[type];
+const titles={cheese:'奶酪快手',dodge:'躲避大扫除',memory:'记忆配对',race:'疯狂点点赛',adventure:'奶酪大冒险'};document.querySelector('#gameTitle').textContent=titles[type];
 if(type==='cheese'){seconds=30;area.innerHTML='<div class="big" id="cheese">🧀</div><div class="score" id="score">奶酪：0</div><p id="hint">点击奶酪开始收集！</p><button class="play-btn" id="catch">抓住奶酪！</button><p id="clock">剩余 30 秒</p>';document.querySelector('#catch').onclick=()=>{if(seconds===30&&score===0)startClock(()=>{seconds--;document.querySelector('#clock').textContent='剩余 '+seconds+' 秒';if(seconds<=0){clearInterval(timer);document.querySelector('#hint').textContent='时间到！你收集了 '+score+' 块奶酪！'}});score++;document.querySelector('#score').textContent='奶酪：'+score;document.querySelector('#cheese').textContent=['🧀','🍕','🥛','🧀'][Math.floor(Math.random()*4)]}}
 if(type==='race'){seconds=10;area.innerHTML='<div class="big">🏁</div><div class="score" id="score">步数：0</div><p id="hint">准备好了吗？连续点击冲向终点！</p><button class="play-btn" id="run">用力点我！</button><p id="clock">剩余 10 秒</p>';document.querySelector('#run').onclick=()=>{if(seconds===10&&score===0)startClock(()=>{seconds--;document.querySelector('#clock').textContent='剩余 '+seconds+' 秒';if(seconds<=0){clearInterval(timer);document.querySelector('#hint').textContent='冲刺结束！你的成绩：'+score+' 步！'}});score++;document.querySelector('#score').textContent='步数：'+score}}
 if(type==='memory'){let icons=['🐱','🐭','🧀','🐶','🐤','🍰'];let deck=[...icons,...icons].sort(()=>Math.random()-.5),open=[],matched=0;area.innerHTML='<div class="score">找到所有相同图案！</div><div class="tap-grid" id="grid"></div><p id="hint">已配对：0 / 6</p>';deck.forEach((v,i)=>{let b=document.createElement('button');b.textContent='❔';b.dataset.v=v;b.onclick=()=>{if(b.dataset.done||open.includes(b)||open.length===2)return;b.textContent=v;open.push(b);if(open.length===2){if(open[0].dataset.v===open[1].dataset.v){open.forEach(x=>x.dataset.done='1');matched++;document.querySelector('#hint').textContent='已配对：'+matched+' / 6';open=[];if(matched===6)document.querySelector('#hint').textContent='太棒了！全部配对成功！'}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},650)}};document.querySelector('#grid').appendChild(b)})}
 if(type==='dodge'){area.innerHTML='<div class="big" id="player">🐱</div><div class="score" id="score">躲避次数：0</div><p id="hint">点击左右按钮躲避障碍！</p><div style="font-size:30px;margin:12px" id="obstacle">🪣</div><div class="actions" style="justify-content:center"><button class="play-btn" id="left">⬅️ 左</button><button class="play-btn" id="right">右 ➡️</button></div><p>每次成功躲避得 1 分，试试你的反应！</p>';let lane=1;const move=d=>{lane=Math.max(0,Math.min(2,lane+d));document.querySelector('#player').textContent=['🐱','🐭','🐱'][lane];score++;document.querySelector('#score').textContent='躲避次数：'+score;document.querySelector('#obstacle').textContent=['🪣','🧹','📦'][Math.floor(Math.random()*3)]};document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1)}
+if(type==='adventure'){area.innerHTML='<p id="advStatus">闯关中：收集奶酪，避开扫帚！好友会出现在地图上。</p><canvas id="advCanvas" width="720" height="300" style="width:100%;height:auto;border-radius:14px;background:#bde8f4;touch-action:none"></canvas><div class="actions" style="justify-content:center"><button class="play-btn" id="advLeft">⬅️</button><button class="play-btn" id="advJump">⬆️ 跳跃</button><button class="play-btn" id="advRight">➡️</button></div><p id="advScore">奶酪：0</p><p>电脑方向键移动，空格跳跃；手机使用按钮。</p>';startAdventure();return;}
 }
+function startAdventure(){
+if(advLoop)cancelAnimationFrame(advLoop);
+advMe={x:55,y:210,vy:0,score:0};advOther=null;advKeys={};
+const canvas=document.querySelector('#advCanvas'),ctx=canvas.getContext('2d'),floor=244,cheeses=[210,340,475,610],traps=[275,420,550];let got=new Set(),last=0;
+const jump=()=>{if(advMe.y>=floor-34)advMe.vy=-13;};
+const left=document.querySelector('#advLeft'),right=document.querySelector('#advRight');
+left.onpointerdown=()=>advKeys.left=true;left.onpointerup=()=>advKeys.left=false;left.onpointerleave=()=>advKeys.left=false;
+right.onpointerdown=()=>advKeys.right=true;right.onpointerup=()=>advKeys.right=false;right.onpointerleave=()=>advKeys.right=false;document.querySelector('#advJump').onclick=jump;
+const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')advKeys.left=true;if(e.key==='ArrowRight'||e.key==='d')advKeys.right=true;if(e.key===' '){e.preventDefault();jump();}};
+const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')advKeys.left=false;if(e.key==='ArrowRight'||e.key==='d')advKeys.right=false;};
+window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+function draw(t){
+if(!document.querySelector('#advCanvas')){window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);return;}
+if(advKeys.left)advMe.x=Math.max(18,advMe.x-4.5);if(advKeys.right)advMe.x=Math.min(700,advMe.x+4.5);
+advMe.vy+=.65;advMe.y+=advMe.vy;if(advMe.y>floor-34){advMe.y=floor-34;advMe.vy=0;}
+cheeses.forEach((x,i)=>{if(!got.has(i)&&Math.abs(advMe.x-x)<22&&advMe.y>floor-70){got.add(i);advMe.score++;}});
+traps.forEach(x=>{if(Math.abs(advMe.x-x)<18&&advMe.y>floor-42){advMe.x=Math.max(18,advMe.x-1);}});
+ctx.clearRect(0,0,720,300);ctx.fillStyle='#bde8f4';ctx.fillRect(0,0,720,300);ctx.fillStyle='#8bcf8b';ctx.fillRect(0,floor,720,56);
+ctx.fillStyle='#6cae65';for(let x=0;x<720;x+=40)ctx.fillRect(x,floor+8,22,6);
+ctx.font='28px system-ui';cheeses.forEach((x,i)=>{if(!got.has(i))ctx.fillText('🧀',x-14,floor-22);});traps.forEach(x=>ctx.fillText('🧹',x-14,floor-5));
+ctx.font='34px system-ui';const face=selected==='杰瑞'?'🐭':selected==='斯派克'?'🐶':selected==='小鸭子'?'🐤':'🐱';ctx.fillText(face,advMe.x-17,advMe.y+30);
+if(advOther){const otherFace=advOther.character==='杰瑞'?'🐭':advOther.character==='斯派克'?'🐶':advOther.character==='小鸭子'?'🐤':'🐱';ctx.globalAlpha=.7;ctx.fillText(otherFace,advOther.x-17,advOther.y+30);ctx.globalAlpha=1;}
+ctx.fillStyle='#3d352b';ctx.font='bold 16px system-ui';ctx.fillText('终点 ➜',650,35);
+document.querySelector('#advScore').textContent='你的奶酪：'+advMe.score+(advOther?' ｜ 好友：'+(advOther.score||0):' ｜ 等待好友');
+if(advMe.x>680)document.querySelector('#advStatus').textContent='到达终点！收集了 '+advMe.score+' 块奶酪！';
+if(roomChannel&&t-last>100){last=t;roomChannel.send({type:'broadcast',event:'adventure-state',payload:{id:playerId,x:advMe.x,y:advMe.y,score:advMe.score,character:selected}});}
+advLoop=requestAnimationFrame(draw);
+}
+advLoop=requestAnimationFrame(draw);
+}
+
 function startClock(fn){clearInterval(timer);timer=setInterval(fn,1000)}
-function closeGame(){clearInterval(timer);document.querySelector('#modal').classList.remove('show')}
+function closeGame(){if(advLoop){cancelAnimationFrame(advLoop);advLoop=null;}clearInterval(timer);document.querySelector('#modal').classList.remove('show')}
 async function room(action){
   const code=action==='create'?Math.random().toString(36).slice(2,8).toUpperCase():document.querySelector('#roomcode').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{6}$/.test(code)){alert('请输入 6 位房间邀请码。');return}
